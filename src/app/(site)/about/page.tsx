@@ -6,6 +6,7 @@ import { SiteShell } from "@/components/SiteShell";
 import { getSettings } from "@/lib/data";
 import { splitLines, splitPairs } from "@/lib/home-schema";
 import { paletteVars } from "@/lib/palette";
+import { ed } from "@/lib/edit";
 
 // Rendered per request from cached data (see lib/data.ts), so no page waits on the database.
 export const dynamic = "force-dynamic";
@@ -18,10 +19,11 @@ export const metadata = {
 export default async function AboutPage() {
   const settings = await getSettings();
   const home = settings.home;
+  const ui = settings.ui;
   const next = [
-    { href: "/resources", label: "מדריכים", note: "חינם, בלי הרשמה", pal: "blue" },
-    { href: "/courses", label: "קורסים", note: "בקרוב · רשימת המתנה", pal: "space" },
-    { href: "/learn", label: "ללמוד עוד", note: "מה בא לך ללמוד?", pal: "orange" },
+    { href: "/resources", label: ui.navGuides, note: ui.menuGuidesNote, pal: "blue", k: "navGuides" },
+    { href: "/courses", label: ui.navCourses, note: settings.courses["agents-course"].statusLabel, pal: "space", k: "navCourses" },
+    { href: "/learn", label: ui.navLearn, note: ui.menuLearnNote, pal: "orange", k: "navLearn" },
   ];
   return (
     <SiteShell settings={settings} current="about">
@@ -34,16 +36,20 @@ export default async function AboutPage() {
           )}
           <div className="abtx">
             <span className="m">ABOUT</span>
-            <h1 className="F" id="about-h">
+            <h1 className="F" id="about-h" {...ed("home.aboutTitle")}>
               {home.aboutTitle}
             </h1>
-            {home.aboutLine && <p className="say F">{home.aboutLine}</p>}
+            {home.aboutLine && (
+              <p className="say F" {...ed("home.aboutLine")}>
+                {home.aboutLine}
+              </p>
+            )}
             {splitLines(home.aboutText).map((t, i) => (
-              <p key={i} className="ap">
+              <p key={i} className="ap" {...ed("home.aboutText", false)}>
                 {t}
               </p>
             ))}
-            <dl>
+            <dl {...ed("home.aboutRows", false)}>
               {splitPairs(home.aboutRows).map((r, i) => (
                 <div key={i}>
                   <dt className="m">{r.label}</dt>
@@ -71,7 +77,9 @@ export default async function AboutPage() {
               <li key={n.href}>
                 <Link className="path" href={n.href} style={paletteVars(n.pal)}>
                   <span className="m">{n.note}</span>
-                  <b className="F">{n.label}</b>
+                  <b className="F" {...ed(`ui.${n.k}`)}>
+                    {n.label}
+                  </b>
                   <span className="go" aria-hidden>
                     <ArrowIcon />
                   </span>

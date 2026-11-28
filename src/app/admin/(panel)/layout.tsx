@@ -19,6 +19,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
             <Link href="/admin" className="rounded-full px-3 py-1.5 whitespace-nowrap hover:bg-bg">
               משאבים
             </Link>
+            <Link href="/admin/editor" className="rounded-full bg-ink px-3 py-1.5 whitespace-nowrap text-bg">
+              עורך חזותי
+            </Link>
             <Link href="/admin/settings" className="rounded-full px-3 py-1.5 whitespace-nowrap hover:bg-bg">
               הגדרות האתר
             </Link>

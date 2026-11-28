@@ -4,6 +4,7 @@ import { SiteShell } from "@/components/SiteShell";
 import { getSettings } from "@/lib/data";
 import { paletteVars } from "@/lib/palette";
 import { liveCourses, visibleCourses } from "@/lib/site-schema";
+import { ed } from "@/lib/edit";
 
 // Rendered per request from cached data (see lib/data.ts), so no page waits on the database.
 export const dynamic = "force-dynamic";
@@ -24,13 +25,15 @@ export default async function CoursesPage() {
       <div className="lw">
         <header className="page-h">
           <span className="m">COURSES · {String(COURSES.length).padStart(2, "0")} IN PROGRESS</span>
-          <h1 className="F">{home.coursesTitle}</h1>
-          {home.coursesText && <p>{home.coursesText}</p>}
+          <h1 className="F" {...ed("home.coursesTitle")}>
+            {home.coursesTitle}
+          </h1>
+          {home.coursesText && <p {...ed("home.coursesText")}>{home.coursesText}</p>}
         </header>
         <ol className="crs">
           {COURSES.map((c, i) => (
             <li key={c.list}>
-              <Link className="path" href={c.path} style={paletteVars(c.palette)}>
+              <Link className="path" href={c.path} style={paletteVars(c.palette)} {...ed(`courses.${c.list}`, false)}>
                 <span className="m">
                   {String(i + 1).padStart(2, "0")} · {c.statusLabel}
                 </span>
@@ -46,8 +49,12 @@ export default async function CoursesPage() {
           <li>
             <Link className="path other" href="/learn">
               <span className="m">{String(COURSES.length + 1).padStart(2, "0")} · SOMETHING ELSE</span>
-              <b className="F">{ui.coursesOtherTitle}</b>
-              <span className="tx">{ui.coursesOtherText}</span>
+              <b className="F" {...ed("ui.coursesOtherTitle")}>
+                {ui.coursesOtherTitle}
+              </b>
+              <span className="tx" {...ed("ui.coursesOtherText")}>
+                {ui.coursesOtherText}
+              </span>
             </Link>
           </li>
         </ol>

@@ -9,6 +9,7 @@ import type { SiteSettings } from "@/lib/settings-schema";
 import { liveCourses, visibleCourses, type LiveCourse } from "@/lib/site-schema";
 import { consentFor, type WaitlistConfig } from "@/lib/waitlist";
 import { ArrowIcon } from "./Icons";
+import { ed } from "@/lib/edit";
 
 // Course pages are reached from Instagram DM funnels, so they stay out of search.
 export function waitlistMetadata(w: WaitlistConfig): Metadata {
@@ -36,11 +37,17 @@ export function WaitlistPage({ w, settings }: { w: LiveCourse; settings: SiteSet
               <span aria-hidden>/</span>
               <span className="m">COURSE · WAITLIST</span>
             </nav>
-            <h1 className="F">{w.title}</h1>
-            <p className="sub">{w.lead}</p>
+            <h1 className="F" {...ed(`courses.${w.list}.title`)}>
+              {w.title}
+            </h1>
+            <p className="sub" {...ed(`courses.${w.list}.lead`)}>
+              {w.lead}
+            </p>
             <div className="stat">
               <i aria-hidden />
-              <span className="m">{ui.courseStateLine}</span>
+              <span className="m" {...ed("ui.courseStateLine")}>
+                {ui.courseStateLine}
+              </span>
             </div>
             {w.guide && (
               <p className="wl-guide">
@@ -50,7 +57,9 @@ export function WaitlistPage({ w, settings }: { w: LiveCourse; settings: SiteSet
           </div>
           <div className="wcard">
             <span className="m">JOIN THE WAITLIST</span>
-            <h2 className="F">{ui.courseFormTitle}</h2>
+            <h2 className="F" {...ed("ui.courseFormTitle")}>
+              {ui.courseFormTitle}
+            </h2>
             <WaitlistForm list={w.list} wishLabel={w.wishLabel} consent={consentFor(w)} button={w.button ?? "להירשם לרשימת ההמתנה"} />
           </div>
         </div>
@@ -58,10 +67,10 @@ export function WaitlistPage({ w, settings }: { w: LiveCourse; settings: SiteSet
       {w.faq.length > 0 && (
       <section className="lw faq" aria-labelledby="faq-h">
         <span className="m">QUESTIONS</span>
-        <h2 className="F" id="faq-h">
+        <h2 className="F" id="faq-h" {...ed("ui.courseFaqTitle")}>
           {ui.courseFaqTitle}
         </h2>
-        <div className="qa">
+        <div className="qa" {...ed(`courses.${w.list}.faq`, false)}>
           {w.faq.map((f, i) => (
             <details key={i} open={i === 0}>
               <summary>
@@ -79,7 +88,7 @@ export function WaitlistPage({ w, settings }: { w: LiveCourse; settings: SiteSet
       {others.length > 0 && (
         <section className="lw wl-more" aria-labelledby="more-h">
           <span className="m">MORE COURSES</span>
-          <h2 className="F" id="more-h">
+          <h2 className="F" id="more-h" {...ed("ui.courseMoreTitle")}>
             {ui.courseMoreTitle}
           </h2>
           <ol className="crs">
