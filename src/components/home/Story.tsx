@@ -4,6 +4,7 @@ import { ArrowIcon } from "../Icons";
 import type { CSSProperties } from "react";
 import { splitLines, splitParts, type HomeContent, type Scene } from "@/lib/home-schema";
 import { palette, paletteVars } from "@/lib/palette";
+import { ed } from "@/lib/edit";
 
 // Markup of the home story. Pure server markup: the scroll engine (engine.ts) moves it in the browser.
 // Every visible word comes from settings.home, edited in /admin/settings.
@@ -329,7 +330,7 @@ export function Story({ home }: { home: HomeContent }) {
   const lead = cut > 0 ? { head: home.lead.slice(0, cut + 1), rest: home.lead.slice(cut + 2) } : { head: "", rest: home.lead };
   return (
     <>
-      <section className="s-hero" data-hero data-a={home.aiReply} data-b={home.aiNote} {...ink} aria-label="פתיח">
+      <section className="s-hero" data-hero data-a={home.aiReply} data-b={home.aiNote} {...ink} aria-label="פתיח" {...ed("home.hero", false)}>
         <div className="stage">
           <div className="cv">
             <div className="pill">
@@ -457,13 +458,14 @@ export function Story({ home }: { home: HomeContent }) {
             // The scene arrives on the colour the previous one ended on, so no black frame shows between them.
             style={{ ...paletteVars(s.palette), "--prev": i ? palette(scenes[i - 1].palette).bg : "#0B0B0B" } as CSSProperties}
             aria-label={s.name || s.prompt}
+            {...ed(`home.scenes#${s.id}`, false)}
           >
             <T s={s} i={i} total={total} />
           </section>
         );
       })}
 
-      <section className="s-fin" data-fin data-good={home.finalePrompt} {...ink} aria-label="פרומפט טוב">
+      <section className="s-fin" data-fin data-good={home.finalePrompt} {...ink} aria-label="פרומפט טוב" {...ed("home.fin", false)}>
         <div className="stage">
           <div className="cv">
             <span className="fin-q">{home.prompt}</span>

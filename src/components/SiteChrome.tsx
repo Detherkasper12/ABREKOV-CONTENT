@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DEFAULT_SETTINGS, type SiteSettings } from "@/lib/settings-schema";
 import { liveCourses, visibleCourses } from "@/lib/site-schema";
 import { SiteMenu, type MenuItem } from "./SiteMenu";
+import { ed } from "@/lib/edit";
 
 // Menu colours per section, the same ones the home story uses. The words come from the admin.
 export const MENU_COLORS: Record<string, { c: string; ci: string }> = {
@@ -61,21 +62,21 @@ export function SiteHeader({ settings: given, current = "", fixed = false, quiet
         ) : (
           <>
             <nav aria-label="ניווט ראשי">
-              <Link href="/resources" {...cur("library")}>
+              <Link href="/resources" {...cur("library")} {...ed("ui.navGuides")}>
                 {ui.navGuides}
               </Link>
-              <Link href="/courses" {...cur("courses")}>
+              <Link href="/courses" {...cur("courses")} {...ed("ui.navCourses")}>
                 {ui.navCourses}
               </Link>
-              <Link href="/learn" {...cur("learn")}>
+              <Link href="/learn" {...cur("learn")} {...ed("ui.navLearn")}>
                 {ui.navLearn}
               </Link>
-              <Link href="/about" {...cur("about")}>
+              <Link href="/about" {...cur("about")} {...ed("ui.navAbout")}>
                 {ui.navAbout}
               </Link>
             </nav>
             <span className="hb">
-              <Link className="tk" href="/resources">
+              <Link className="tk" href="/resources" {...ed("ui.navCta")}>
                 {ui.navCta}
               </Link>
               <SiteMenu items={siteMap(settings)} dock={dock} extra={extra} />
@@ -104,15 +105,23 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
         </div>
         <div className="fl">
           <nav aria-label="ניווט תחתון">
-            <Link href="/resources">{ui.navGuides}</Link>
-            <Link href="/courses">{ui.navCourses}</Link>
+            <Link href="/resources" {...ed("ui.navGuides")}>
+              {ui.navGuides}
+            </Link>
+            <Link href="/courses" {...ed("ui.navCourses")}>
+              {ui.navCourses}
+            </Link>
             {visibleCourses(liveCourses(settings.courses)).map((c) => (
-              <Link key={c.list} href={c.path}>
+              <Link key={c.list} href={c.path} {...ed(`courses.${c.list}.name`)}>
                 {c.name}
               </Link>
             ))}
-            <Link href="/learn">{ui.navLearn}</Link>
-            <Link href="/about">{ui.navAbout}</Link>
+            <Link href="/learn" {...ed("ui.navLearn")}>
+              {ui.navLearn}
+            </Link>
+            <Link href="/about" {...ed("ui.navAbout")}>
+              {ui.navAbout}
+            </Link>
             {links.map((l) => (
               <a key={l.url} href={l.url} target={l.url.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer">
                 <bdi>{l.label}</bdi>

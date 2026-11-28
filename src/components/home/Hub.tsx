@@ -4,6 +4,7 @@ import { paletteVars } from "@/lib/palette";
 import type { SiteSettings } from "@/lib/settings-schema";
 import { liveCourses, visibleCourses } from "@/lib/site-schema";
 import { ArrowIcon } from "../Icons";
+import { ed } from "@/lib/edit";
 
 const n2 = (n: number) => String(n).padStart(2, "0");
 
@@ -19,24 +20,30 @@ export function Hub({ settings, total }: { settings: SiteSettings; total: number
       <div className="lw">
         <header className="lh">
           <span className="m">SITE MAP · {n2(3 + courses.length + (settings.telegramUrl ? 1 : 0))} SECTIONS</span>
-          <h2 className="F" id="hub-h">
+          <h2 className="F" id="hub-h" {...ed("home.hubTitle")}>
             {home.hubTitle}
           </h2>
-          {home.hubText && <p>{home.hubText}</p>}
+          {home.hubText && <p {...ed("home.hubText")}>{home.hubText}</p>}
         </header>
         <div className="hub">
           <Link className="ht ht-g" href="/resources" style={paletteVars("blue")}>
             <span className="st m">
               <i aria-hidden /> זמין · {n2(total)} GUIDES
             </span>
-            <b className="F">{ui.navGuides}</b>
-            {ui.hubGuidesText && <span className="tx">{ui.hubGuidesText}</span>}
+            <b className="F" {...ed("ui.navGuides")}>
+              {ui.navGuides}
+            </b>
+            {ui.hubGuidesText && (
+              <span className="tx" {...ed("ui.hubGuidesText")}>
+                {ui.hubGuidesText}
+              </span>
+            )}
             <span className="go" aria-hidden>
               <ArrowIcon />
             </span>
           </Link>
           {courses.map((c) => (
-            <Link key={c.list} className="ht" href={c.path} style={paletteVars(c.palette)}>
+            <Link key={c.list} className="ht" href={c.path} style={paletteVars(c.palette)} {...ed(`courses.${c.list}`, false)}>
               <span className="st m soon">
                 <i aria-hidden /> {c.statusLabel}
               </span>
@@ -51,8 +58,14 @@ export function Hub({ settings, total }: { settings: SiteSettings; total: number
             <span className="st m">
               <i aria-hidden /> {all.learn.statusLabel}
             </span>
-            <b className="F">{ui.navLearn}</b>
-            {ui.hubLearnText && <span className="tx">{ui.hubLearnText}</span>}
+            <b className="F" {...ed("ui.navLearn")}>
+              {ui.navLearn}
+            </b>
+            {ui.hubLearnText && (
+              <span className="tx" {...ed("ui.hubLearnText")}>
+                {ui.hubLearnText}
+              </span>
+            )}
             <span className="go" aria-hidden>
               <ArrowIcon />
             </span>
@@ -62,8 +75,14 @@ export function Hub({ settings, total }: { settings: SiteSettings; total: number
               <span className="st m">
                 <i aria-hidden /> WHATSAPP
               </span>
-              <b className="F">{home.communityTitle}</b>
-              {home.communityText && <span className="tx">{home.communityText}</span>}
+              <b className="F" {...ed("home.communityTitle")}>
+                {home.communityTitle}
+              </b>
+              {home.communityText && (
+                <span className="tx" {...ed("home.communityText")}>
+                  {home.communityText}
+                </span>
+              )}
               <span className="go" aria-hidden>
                 <ArrowIcon />
               </span>
@@ -72,8 +91,14 @@ export function Hub({ settings, total }: { settings: SiteSettings; total: number
           <Link className="ht ht-a" href="/about" style={paletteVars("paper")}>
             {home.aboutPhoto && <img src={home.aboutPhoto} alt="" decoding="async" />}
             <span className="st m">ABOUT</span>
-            <b className="F">{home.aboutTitle}</b>
-            {home.aboutLine && <span className="tx">{home.aboutLine}</span>}
+            <b className="F" {...ed("home.aboutTitle")}>
+              {home.aboutTitle}
+            </b>
+            {home.aboutLine && (
+              <span className="tx" {...ed("home.aboutLine")}>
+                {home.aboutLine}
+              </span>
+            )}
             <span className="go" aria-hidden>
               <ArrowIcon />
             </span>

@@ -5,6 +5,7 @@ import { Hub } from "@/components/home/Hub";
 import { Story } from "@/components/home/Story";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { getSettings, listPublished } from "@/lib/data";
+import { ed } from "@/lib/edit";
 
 // Rendered per request from cached data (see lib/data.ts), so no page waits on the database.
 export const dynamic = "force-dynamic";
@@ -33,10 +34,10 @@ export default async function HomePage() {
           <div className="lw">
             <header className="lh">
               <span className="m">FREE GUIDES · {String(resources.length).padStart(2, "0")}</span>
-              <h2 className="F" id="lib-h">
+              <h2 className="F" id="lib-h" {...ed("home.libraryTitle")}>
                 {home.libraryTitle}
               </h2>
-              {home.libraryText && <p>{home.libraryText}</p>}
+              {home.libraryText && <p {...ed("home.libraryText")}>{home.libraryText}</p>}
             </header>
             {guides.length > 0 ? (
               <div className="rows">
