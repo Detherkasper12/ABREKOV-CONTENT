@@ -2,6 +2,7 @@ import { z } from "zod";
 import { safeUrl } from "./blocks";
 import { DEFAULT_HOME, homeSchema } from "./home-schema";
 import { DEFAULT_COURSES, DEFAULT_UI, coursesSchema, uiSchema } from "./site-schema";
+import { layoutSchema } from "./layout";
 
 const text = (max: number) => z.string().trim().max(max).default("");
 
@@ -49,6 +50,8 @@ export const settingsSchema = z.object({
   // The courses and the "learn more" form, and the words of the navigation and the other pages.
   courses: coursesSchema,
   ui: uiSchema.default(DEFAULT_UI),
+  // The order and look of each page's blocks, edited on the canvas (/admin/editor).
+  layout: layoutSchema.default({}),
 });
 
 export type SiteSettings = z.infer<typeof settingsSchema>;
@@ -92,4 +95,5 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   home: DEFAULT_HOME,
   courses: DEFAULT_COURSES,
   ui: DEFAULT_UI,
+  layout: {},
 };

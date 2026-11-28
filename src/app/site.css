@@ -917,3 +917,24 @@ body:has(.site.paper){background:#EFEDE8}
   .site .crs .path{min-height:0}
   .site .crs .path.ghost{padding-bottom:24px}
 }
+
+/* Blocks: every page is a list of blocks Dima orders and styles on the canvas editor (lib/layout.ts). */
+.site .blk{margin-top:var(--pt,0);margin-bottom:var(--pb,0);zoom:var(--sz,1)}
+.site .blk.tint{background:var(--bg);color:var(--fg);margin-block:0;padding-top:max(var(--pt,0px),1px);padding-bottom:max(var(--pb,0px),1px)}
+.site .blk[data-align=center] :is(.page-h,.lh){grid-template-columns:1fr;justify-items:center;text-align:center}
+.site .blk[data-align=center] :is(.page-h,.lh) p{margin-inline:auto}
+.site .blk[data-align=end] :is(.page-h,.lh){grid-template-columns:1fr;justify-items:end;text-align:end}
+/* Blocks Dima adds: text, button, image, empty space */
+.site .cb{padding-block:40px}
+.site .cb-in{display:grid;gap:16px;justify-items:start;text-align:start}
+.site .cb.w-narrow .cb-in{max-width:720px}
+.site .cb.w-normal .cb-in{max-width:980px}
+.site .blk[data-align=center] .cb-in{justify-items:center;text-align:center;margin-inline:auto}
+.site .blk[data-align=end] .cb-in{justify-items:end;text-align:end;margin-inline-start:auto}
+.site .cb-text h2{font-size:clamp(40px,6vw,88px);line-height:.95;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.site .cb-text p{font-size:20px;line-height:1.6;max-width:62ch;margin:0;color:color-mix(in srgb,currentColor 80%,transparent)}
+.site .cb-image img{display:block;width:100%;height:auto;border-radius:28px}
+.site .cb-ph{width:100%;aspect-ratio:16/7;border-radius:28px;border:2px dashed color-mix(in srgb,currentColor 30%,transparent);display:grid;place-items:center;font-family:var(--f-mono);font-size:13px;opacity:.7}
+.site .cb-space{padding:0;height:var(--h,80px)}
+.site .blk[hidden]{display:none!important}
+@media (max-width:759px){.site .cb{padding-block:28px}.site .cb-text p{font-size:18px}}

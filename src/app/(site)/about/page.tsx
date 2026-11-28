@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/Icons";
 import { instagramUrl } from "@/components/SiteChrome";
 import { SiteShell } from "@/components/SiteShell";
+import { Blocks, isEditPreview } from "@/components/Blocks";
 import { getSettings } from "@/lib/data";
 import { splitLines, splitPairs } from "@/lib/home-schema";
 import { paletteVars } from "@/lib/palette";
@@ -16,7 +17,8 @@ export const metadata = {
   alternates: { canonical: "/about" },
 };
 
-export default async function AboutPage() {
+export default async function AboutPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const edit = await isEditPreview(searchParams);
   const settings = await getSettings();
   const home = settings.home;
   const ui = settings.ui;
@@ -27,6 +29,12 @@ export default async function AboutPage() {
   ];
   return (
     <SiteShell settings={settings} current="about">
+      <Blocks
+        page="about"
+        layout={settings.layout}
+        edit={edit}
+        core={{
+          intro: (
       <div className="lw">
         <section className="ab about-pg" aria-labelledby="about-h">
           {home.aboutPhoto && (
@@ -70,6 +78,10 @@ export default async function AboutPage() {
             </dl>
           </div>
         </section>
+      </div>
+          ),
+          next: (
+      <div className="lw">
         <nav className="about-next" aria-label="לאן עכשיו">
           <span className="m">WHERE NEXT</span>
           <ol className="crs">
@@ -89,6 +101,9 @@ export default async function AboutPage() {
           </ol>
         </nav>
       </div>
+          ),
+        }}
+      />
     </SiteShell>
   );
 }
