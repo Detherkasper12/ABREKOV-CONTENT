@@ -5,6 +5,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import type { SiteSettings } from "@/lib/settings-schema";
 import { saveSettings } from "../../actions";
 import { HomeEditor } from "./HomeEditor";
+import { CoursesEditor, UiEditor } from "./SiteEditor";
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -66,6 +67,10 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
       </div>
 
       <HomeEditor home={s.home} onChange={(home) => set({ home })} />
+
+      <CoursesEditor courses={s.courses} onChange={(courses) => set({ courses })} />
+
+      <UiEditor ui={s.ui} onChange={(ui) => set({ ui })} />
 
       <Group title="עליי ויצירת קשר">
         <F label="שם" hint="טקסט חלופי לתמונה ושם בקרדיטים">{text("aboutName", { ltr: true })}</F>

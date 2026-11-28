@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { db, ensureSchema } from "@/lib/db";
-import { WAITLISTS, consentFor, isWaitlistList } from "@/lib/waitlist";
+import { getCourses } from "@/lib/data";
+import { consentFor, isWaitlistList } from "@/lib/waitlist";
 
 export type WaitlistField = "name" | "contact" | "wish" | "consent";
 // `field` points the error at the input it is about; `values` refill the form so nothing typed is lost.
@@ -44,6 +45,8 @@ export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Pr
   const fail = (message: string, field?: WaitlistField): WaitlistState => ({ ok: false, message, field, values });
   const list = String(formData.get("list") ?? "");
   if (!isWaitlistList(list)) return fail("משהו לא תקין בטופס. נסה לרענן את הדף.");
+  const w = (await getCourses())[list];
+  if (w.hidden) return fail("ההרשמה לקורס הזה סגורה כרגע.");
 
   const parsed = schema.safeParse({
     name: String(formData.get("name") ?? ""),
@@ -67,10 +70,9 @@ export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Pr
     select count(*)::int as count from waitlist where ip_hash = ${ipHash} and created_at > now() - interval '1 hour'`;
   if (count >= 5) return fail("יותר מדי ניסיונות. נסה שוב בעוד שעה.");
 
-  const w = WAITLISTS[list];
   const { name, contact } = parsed.data;
   // Topic chips (only the ones the form offers) are kept at the start of the free text.
-  const allowed = new Set(("topics" in w ? w.topics : []).map((t) => t.label));
+  const allowed = new Set((w.topics ?? []).map((t) => t.label));
   const topics = formData.getAll("topic").map(String).filter((t) => allowed.has(t));
   const wish = (topics.length ? `[${topics.join(", ")}] ${parsed.data.wish}` : parsed.data.wish).trim().slice(0, 500);
   await sql`

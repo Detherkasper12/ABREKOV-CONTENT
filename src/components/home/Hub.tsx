@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { paletteVars } from "@/lib/palette";
 import type { SiteSettings } from "@/lib/settings-schema";
-import { WAITLISTS } from "@/lib/waitlist";
+import { liveCourses, visibleCourses } from "@/lib/site-schema";
 import { ArrowIcon } from "../Icons";
 
 const n2 = (n: number) => String(n).padStart(2, "0");
@@ -11,12 +11,14 @@ const n2 = (n: number) => String(n).padStart(2, "0");
 // A tile says what is there now ("זמין") and what is still coming ("בקרוב").
 export function Hub({ settings, total }: { settings: SiteSettings; total: number }) {
   const home = settings.home;
-  const courses = [WAITLISTS["agents-course"], WAITLISTS["video-course"]];
+  const ui = settings.ui;
+  const all = liveCourses(settings.courses);
+  const courses = visibleCourses(all);
   return (
     <section className="low" id="hub" aria-labelledby="hub-h">
       <div className="lw">
         <header className="lh">
-          <span className="m">SITE MAP · {n2(5 + (settings.telegramUrl ? 1 : 0))} SECTIONS</span>
+          <span className="m">SITE MAP · {n2(3 + courses.length + (settings.telegramUrl ? 1 : 0))} SECTIONS</span>
           <h2 className="F" id="hub-h">
             {home.hubTitle}
           </h2>
@@ -27,8 +29,8 @@ export function Hub({ settings, total }: { settings: SiteSettings; total: number
             <span className="st m">
               <i aria-hidden /> זמין · {n2(total)} GUIDES
             </span>
-            <b className="F">מדריכים</b>
-            <span className="tx">חינם, בלי הרשמה. הפרומפטים להעתקה, הקבצים להורדה וכל השלבים.</span>
+            <b className="F">{ui.navGuides}</b>
+            {ui.hubGuidesText && <span className="tx">{ui.hubGuidesText}</span>}
             <span className="go" aria-hidden>
               <ArrowIcon />
             </span>
@@ -36,10 +38,10 @@ export function Hub({ settings, total }: { settings: SiteSettings; total: number
           {courses.map((c) => (
             <Link key={c.list} className="ht" href={c.path} style={paletteVars(c.palette)}>
               <span className="st m soon">
-                <i aria-hidden /> בקרוב · רשימת המתנה
+                <i aria-hidden /> {c.statusLabel}
               </span>
-              <b className="F">{c.adminLabel}</b>
-              <span className="tx">{c.description.split(".")[0]}.</span>
+              <b className="F">{c.name}</b>
+              {c.description && <span className="tx">{c.description.split(".")[0]}.</span>}
               <span className="go" aria-hidden>
                 <ArrowIcon />
               </span>
@@ -47,10 +49,10 @@ export function Hub({ settings, total }: { settings: SiteSettings; total: number
           ))}
           <Link className="ht" href="/learn" style={paletteVars("orange")}>
             <span className="st m">
-              <i aria-hidden /> טופס · 1 דקה
+              <i aria-hidden /> {all.learn.statusLabel}
             </span>
-            <b className="F">ללמוד עוד</b>
-            <span className="tx">תגיד לי מה מעניין אותך, וככה אדע מה לבנות קודם.</span>
+            <b className="F">{ui.navLearn}</b>
+            {ui.hubLearnText && <span className="tx">{ui.hubLearnText}</span>}
             <span className="go" aria-hidden>
               <ArrowIcon />
             </span>

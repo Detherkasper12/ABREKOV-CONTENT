@@ -5,7 +5,9 @@ import { SiteShell } from "@/components/SiteShell";
 import { Stars } from "@/components/Stars";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { paletteVars } from "@/lib/palette";
-import { consentFor, WAITLISTS, type WaitlistConfig } from "@/lib/waitlist";
+import type { SiteSettings } from "@/lib/settings-schema";
+import { liveCourses, visibleCourses, type LiveCourse } from "@/lib/site-schema";
+import { consentFor, type WaitlistConfig } from "@/lib/waitlist";
 import { ArrowIcon } from "./Icons";
 
 // Course pages are reached from Instagram DM funnels, so they stay out of search.
@@ -19,23 +21,18 @@ export function waitlistMetadata(w: WaitlistConfig): Metadata {
   };
 }
 
-// Honest about the state of the course: no date, no price yet, the list is free and can be left.
-const FAQ = [
-  { q: "מתי הקורס יוצא?", a: "עוד אין תאריך. מי שברשימת ההמתנה יקבל הודעה ראשון, ברגע שיהיה." },
-  { q: "כמה הוא יעלה?", a: "המחיר עוד לא נקבע. ההרשמה לרשימה חינם ולא מחייבת לכלום." },
-  { q: "מה קורה עם הפרטים שלי?", a: "הם נשמרים רק כדי לעדכן אותך על הקורס. אפשר לבקש להימחק מהרשימה מתי שרוצים." },
-];
-
-export function WaitlistPage({ w }: { w: WaitlistConfig }) {
-  const others = [WAITLISTS["agents-course"], WAITLISTS["video-course"]].filter((o) => o.list !== w.list);
+// The FAQ is honest about the state of the course (no date, no price yet); Dima edits it per course.
+export function WaitlistPage({ w, settings }: { w: LiveCourse; settings: SiteSettings }) {
+  const ui = settings.ui;
+  const others = visibleCourses(liveCourses(settings.courses)).filter((o) => o.list !== w.list);
   return (
-    <SiteShell current="courses">
+    <SiteShell settings={settings} current="courses">
       <section className="wl-hero" style={paletteVars(w.palette)}>
         {w.palette === "space" && <Stars />}
         <div className="lw wlg">
           <div>
             <nav className="crumbs" aria-label="פירורי לחם">
-              <Link href="/courses">קורסים</Link>
+              <Link href="/courses">{ui.navCourses}</Link>
               <span aria-hidden>/</span>
               <span className="m">COURSE · WAITLIST</span>
             </nav>
@@ -43,7 +40,7 @@ export function WaitlistPage({ w }: { w: WaitlistConfig }) {
             <p className="sub">{w.lead}</p>
             <div className="stat">
               <i aria-hidden />
-              <span className="m">IN PROGRESS · NO RELEASE DATE YET</span>
+              <span className="m">{ui.courseStateLine}</span>
             </div>
             {w.guide && (
               <p className="wl-guide">
@@ -53,19 +50,20 @@ export function WaitlistPage({ w }: { w: WaitlistConfig }) {
           </div>
           <div className="wcard">
             <span className="m">JOIN THE WAITLIST</span>
-            <h2 className="F">רשימת המתנה</h2>
+            <h2 className="F">{ui.courseFormTitle}</h2>
             <WaitlistForm list={w.list} wishLabel={w.wishLabel} consent={consentFor(w)} button={w.button ?? "להירשם לרשימת ההמתנה"} />
           </div>
         </div>
       </section>
+      {w.faq.length > 0 && (
       <section className="lw faq" aria-labelledby="faq-h">
         <span className="m">QUESTIONS</span>
         <h2 className="F" id="faq-h">
-          מה כבר ידוע.
+          {ui.courseFaqTitle}
         </h2>
         <div className="qa">
-          {FAQ.map((f, i) => (
-            <details key={f.q} open={i === 0}>
+          {w.faq.map((f, i) => (
+            <details key={i} open={i === 0}>
               <summary>
                 {f.q}
                 <span className="pl" aria-hidden>
@@ -77,17 +75,18 @@ export function WaitlistPage({ w }: { w: WaitlistConfig }) {
           ))}
         </div>
       </section>
+      )}
       {others.length > 0 && (
         <section className="lw wl-more" aria-labelledby="more-h">
           <span className="m">MORE COURSES</span>
           <h2 className="F" id="more-h">
-            עוד קורסים בדרך.
+            {ui.courseMoreTitle}
           </h2>
           <ol className="crs">
             {others.map((o) => (
               <li key={o.list}>
                 <Link className="path" href={o.path} style={paletteVars(o.palette)}>
-                  <span className="m">בקרוב · רשימת המתנה</span>
+                  <span className="m">{o.statusLabel}</span>
                   <b className="F">{o.title}</b>
                   <span className="go" aria-hidden>
                     <ArrowIcon />
@@ -98,7 +97,7 @@ export function WaitlistPage({ w }: { w: WaitlistConfig }) {
             <li>
               <Link className="path ghost" href="/courses">
                 <span className="m">ALL COURSES</span>
-                <b className="F">לכל הקורסים</b>
+                <b className="F">{ui.navCourses}</b>
               </Link>
             </li>
           </ol>

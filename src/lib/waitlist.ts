@@ -1,4 +1,5 @@
 // Course waitlists: each course has a public pre-registration page at /<slug>, listed on /courses.
+// These are the defaults: Dima edits every text in the admin (settings.courses, see lib/site-schema.ts).
 export const WAITLIST_CONSENT = "אני מסכים ש־ABREKOV יפנה אליי לגבי הקורס. אפשר לבקש להסיר אותי בכל רגע.";
 
 export type WaitlistConfig = {
@@ -100,9 +101,9 @@ export const OFFER_CHOICES: { value: string; label: string }[] = [
   { value: "none", label: "בלי הצעה" },
 ];
 
-export function offerFor(slug: string, offer: string): WaitlistConfig | null {
+export function offerFor<W extends WaitlistConfig & { hidden?: boolean }>(slug: string, offer: string, all: Record<WaitlistList, W>): W | null {
   if (offer === "none") return null;
-  if (isWaitlistList(offer)) return WAITLISTS[offer];
-  const own = Object.values(WAITLISTS).find((w) => w.guide?.href === `/resources/${slug}`);
-  return own ?? WAITLISTS.learn;
+  if (isWaitlistList(offer) && !all[offer].hidden) return all[offer];
+  const own = Object.values(all).find((w) => !w.hidden && w.guide?.href === `/resources/${slug}`);
+  return own ?? all.learn;
 }

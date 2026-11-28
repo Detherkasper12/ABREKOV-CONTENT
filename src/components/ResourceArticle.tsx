@@ -4,6 +4,7 @@ import { headingAnchor, stepNumber, type BlockOf } from "@/lib/blocks";
 import type { Resource, ResourceSummary } from "@/lib/data";
 import { guidePalette, paletteVars, rowColors } from "@/lib/palette";
 import type { SiteSettings } from "@/lib/settings-schema";
+import { liveCourses } from "@/lib/site-schema";
 import { consentFor, offerFor } from "@/lib/waitlist";
 import { BlockList } from "./blocks/BlockRenderer";
 import { GuideRow } from "./GuideRow";
@@ -19,7 +20,7 @@ export function ResourceArticle({ resource: r, settings, related }: { resource: 
   const categories = new Map(settings.categories.map((c) => [c.slug, c.label]));
   const headings = r.blocks.filter((b): b is BlockOf<"heading"> => b.type === "heading" && b.level === 2 && !!b.text);
   const canBuy = r.kind === "paid" && /^https:\/\//.test(r.checkoutUrl) && (r.priceIls ?? 0) > 0;
-  const offer = r.kind === "free" ? offerFor(r.slug, r.offer) : null;
+  const offer = r.kind === "free" ? offerFor(r.slug, r.offer, liveCourses(settings.courses)) : null;
   const cat = r.category ? categories.get(r.category) : undefined;
   const steps = headings.map((h, i) => ({ id: headingAnchor(h), ...stepNumber(h.text, i) }));
   const eyebrow = ["GUIDE", r.label, r.kind === "paid" ? "DIGITAL PRODUCT" : "FREE"].filter(Boolean).join(" · ");
@@ -113,7 +114,7 @@ export function ResourceArticle({ resource: r, settings, related }: { resource: 
             </Link>
           ) : (
             <>
-              <WaitlistForm list={offer.list} consent={consentFor(offer)} button="להירשם לרשימה" inline />
+              <WaitlistForm list={offer.list} consent={consentFor(offer)} button={offer.offer.button || "להירשם לרשימה"} inline />
               <Link className="alt" href={offer.path}>
                 מה ידוע על הקורס ←
               </Link>
