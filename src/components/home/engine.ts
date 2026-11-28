@@ -79,6 +79,13 @@ export function startStory(site: El, snd?: Sound): () => void {
     const r = el.getBoundingClientRect();
     return cl(-r.top / (r.height - innerHeight));
   };
+  // The hero's story runs until the first scene starts to cover it (scenes overlap by 150vh, see site.css),
+  // so its 0..1 ends there rather than at the end of its pin.
+  const heroProg = () => {
+    if (!hero) return 0;
+    const r = hero.getBoundingClientRect();
+    return cl(-r.top / (r.height - 1.5 * innerHeight));
+  };
   const inView = (el: El) => {
     const r = el.getBoundingClientRect();
     return r.bottom > 0 && r.top < innerHeight;
@@ -386,7 +393,7 @@ export function startStory(site: El, snd?: Sound): () => void {
   let mood = "";
   function frame(t = performance.now()) {
     if (!alive) return;
-    if (hero && inView(hero)) runHero(prog(hero));
+    if (hero && inView(hero)) runHero(heroProg());
     for (const s of list) if (inView(s.el)) {
       const p = prog(s.el);
       s.run(p, t);
@@ -437,7 +444,7 @@ export function startStory(site: El, snd?: Sound): () => void {
   const loop = (t: number) => {
     if (!alive) return;
     if (!RM) {
-      if (hero && inView(hero) && !dragging) runHero(prog(hero));
+      if (hero && inView(hero) && !dragging) runHero(heroProg());
       for (const s of list) if (s.moving && inView(s.el)) s.run(prog(s.el), t);
     }
     requestAnimationFrame(loop);
@@ -446,11 +453,10 @@ export function startStory(site: El, snd?: Sound): () => void {
 
   /* ---------- slide to send ---------- */
   if (hero && knob && pill) {
-    const range = () => hero.offsetHeight - innerHeight;
-    const send = () => scrollTo({ top: hero.offsetTop + 0.8 * range(), behavior: RM ? "auto" : "smooth" });
+    const send = () => scrollTo({ top: hero.offsetTop + 0.93 * (hero.offsetHeight - 1.5 * innerHeight), behavior: RM ? "auto" : "smooth" });
     // The whole pill is the slider: a finger anywhere on it drags the knob from where it is.
     on(pill, "pointerdown", ((e: PointerEvent) => {
-      if (prog(hero) > 0.34 || e.button > 0) return;
+      if (heroProg() > 0.34 || e.button > 0) return;
       dragging = true;
       pill.setPointerCapture(e.pointerId);
       const pr = pill.getBoundingClientRect(), KW = knob.getBoundingClientRect().width, pad = (mob ? 12 : 30) * S;
@@ -460,7 +466,7 @@ export function startStory(site: El, snd?: Sound): () => void {
       const move = (ev: PointerEvent) => {
         if (Math.abs(ev.clientX - x0) > 4) moved = true;
         heroK = cl(k0 + (x0 - ev.clientX) / span);
-        runHero(prog(hero));
+        runHero(heroProg());
       };
       const up = () => {
         dragging = false;
@@ -469,7 +475,7 @@ export function startStory(site: El, snd?: Sound): () => void {
         pill.removeEventListener("pointercancel", up);
         // A drag past the middle sends; a plain tap on the knob sends too.
         if (heroK > 0.5 || (!moved && onKnob)) { sentK = heroK; send(); }
-        else { heroK = 0; runHero(prog(hero)); }
+        else { heroK = 0; runHero(heroProg()); }
       };
       pill.addEventListener("pointermove", move);
       pill.addEventListener("pointerup", up);
