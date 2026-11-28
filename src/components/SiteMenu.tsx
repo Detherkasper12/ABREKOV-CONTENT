@@ -11,21 +11,16 @@ import { ArrowIcon } from "./Icons";
 
 export type MenuItem = { href: string; label: string; note: string; c: string; ci: string; external?: boolean };
 
-export const MENU: MenuItem[] = [
-  { href: "/resources", label: "מדריכים", note: "חינם, בלי הרשמה", c: "#D6FF3A", ci: "#0B0B0B" },
-  { href: "/agents", label: "קורס סוכנים", note: "בקרוב · רשימת המתנה", c: "#695AC6", ci: "#EFEDE8" },
-  { href: "/video-editing", label: "קורס עריכת וידאו", note: "בקרוב · רשימת המתנה", c: "#FFD7D8", ci: "#86242C" },
-  { href: "/learn", label: "ללמוד עוד", note: "מה בא לך ללמוד?", c: "#FD572A", ci: "#0B0B0B" },
-  { href: "/about", label: "עליי", note: "מי אני ומה אני בונה", c: "#EFEDE8", ci: "#0B0B0B" },
-];
+// Menu colours per section, the same ones the home story uses. The words come from the admin.
+export const MENU_COLORS: Record<string, { c: string; ci: string }> = {
+  "/resources": { c: "#D6FF3A", ci: "#0B0B0B" },
+  "/agents": { c: "#695AC6", ci: "#EFEDE8" },
+  "/video-editing": { c: "#FFD7D8", ci: "#86242C" },
+  "/learn": { c: "#FD572A", ci: "#0B0B0B" },
+  "/about": { c: "#EFEDE8", ci: "#0B0B0B" },
+};
 
-const DOCK = [
-  { href: "/", label: "בית" },
-  { href: "/resources", label: "מדריכים" },
-  { href: "/courses", label: "קורסים" },
-];
-
-export function SiteMenu({ extra = [] }: { extra?: { label: string; url: string }[] }) {
+export function SiteMenu({ items, dock, extra = [] }: { items: MenuItem[]; dock: { href: string; label: string }[]; extra?: { label: string; url: string }[] }) {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const path = usePathname();
@@ -92,7 +87,7 @@ export function SiteMenu({ extra = [] }: { extra?: { label: string; url: string 
       </button>
 
       <nav className={`dock${hidden && !open ? " away" : ""}`} aria-label="ניווט מהיר">
-        {DOCK.map((d) => (
+        {dock.map((d) => (
           <Link key={d.href} href={d.href} aria-current={isCur(d.href) ? "page" : undefined}>
             {d.label}
           </Link>
@@ -114,7 +109,7 @@ export function SiteMenu({ extra = [] }: { extra?: { label: string; url: string 
           </button>
         </div>
         <ol className="sh-list">
-          {MENU.map((m, i) => (
+          {items.map((m, i) => (
             <li key={m.href} style={{ "--i": i, "--c": m.c, "--ci": m.ci } as React.CSSProperties}>
               <Link href={m.href} aria-current={isCur(m.href) ? "page" : undefined} onClick={() => setOpen(false)}>
                 <span className="ix m">{String(i + 1).padStart(2, "0")}</span>

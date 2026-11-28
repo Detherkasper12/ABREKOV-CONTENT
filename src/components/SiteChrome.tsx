@@ -1,6 +1,7 @@
 import Link from "next/link";
-import type { SiteSettings } from "@/lib/settings-schema";
-import { SiteMenu } from "./SiteMenu";
+import { DEFAULT_SETTINGS, type SiteSettings } from "@/lib/settings-schema";
+import { liveCourses, visibleCourses } from "@/lib/site-schema";
+import { MENU_COLORS, SiteMenu, type MenuItem } from "./SiteMenu";
 
 export function instagramUrl(handle: string) {
   return `https://www.instagram.com/${handle.replace(/^@/, "")}/`;
@@ -8,13 +9,32 @@ export function instagramUrl(handle: string) {
 
 export type NavKey = "home" | "library" | "courses" | "agents" | "learn" | "about" | "";
 
+// The map of the site in the menu: guides, the visible courses, learn more, about.
+function siteMap(s: SiteSettings): MenuItem[] {
+  const ui = s.ui;
+  const tint = (href: string) => MENU_COLORS[href] ?? { c: "#EFEDE8", ci: "#0B0B0B" };
+  return [
+    { href: "/resources", label: ui.navGuides, note: ui.menuGuidesNote, ...tint("/resources") },
+    ...visibleCourses(liveCourses(s.courses)).map((c) => ({ href: c.path, label: c.name, note: c.statusLabel, ...tint(c.path) })),
+    { href: "/learn", label: ui.navLearn, note: ui.menuLearnNote, ...tint("/learn") },
+    { href: "/about", label: ui.navAbout, note: ui.menuAboutNote, ...tint("/about") },
+  ];
+}
+
 // One header for every public page. On the home story it is fixed and takes the colours of the scene
 // under it (`fixed`). A link-only guide gets a quiet version: the logo and one way back into the site.
-export function SiteHeader({ settings, current = "", fixed = false, quiet = false }: { settings?: SiteSettings; current?: NavKey; fixed?: boolean; quiet?: boolean }) {
+export function SiteHeader({ settings: given, current = "", fixed = false, quiet = false }: { settings?: SiteSettings; current?: NavKey; fixed?: boolean; quiet?: boolean }) {
+  const settings = given ?? DEFAULT_SETTINGS;
+  const ui = settings.ui;
   const extra = [
-    settings?.instagramHandle && { label: "Instagram", url: instagramUrl(settings.instagramHandle) },
-    settings?.telegramUrl && { label: "קהילה בוואטסאפ", url: settings.telegramUrl },
+    given?.instagramHandle && { label: "Instagram", url: instagramUrl(given.instagramHandle) },
+    given?.telegramUrl && { label: ui.communityLabel, url: given.telegramUrl },
   ].filter(Boolean) as { label: string; url: string }[];
+  const dock = [
+    { href: "/", label: ui.navHome },
+    { href: "/resources", label: ui.navGuides },
+    { href: "/courses", label: ui.navCourses },
+  ];
   const cur = (k: NavKey) => (k === current ? { "aria-current": "page" as const } : {});
   return (
     <header className={`top${fixed ? " fx" : ""}`} data-top>
@@ -32,23 +52,23 @@ export function SiteHeader({ settings, current = "", fixed = false, quiet = fals
           <>
             <nav aria-label="ניווט ראשי">
               <Link href="/resources" {...cur("library")}>
-                מדריכים
+                {ui.navGuides}
               </Link>
               <Link href="/courses" {...cur("courses")}>
-                קורסים
+                {ui.navCourses}
               </Link>
               <Link href="/learn" {...cur("learn")}>
-                ללמוד עוד
+                {ui.navLearn}
               </Link>
               <Link href="/about" {...cur("about")}>
-                עליי
+                {ui.navAbout}
               </Link>
             </nav>
             <span className="hb">
               <Link className="tk" href="/resources">
-                מדריכים בחינם
+                {ui.navCta}
               </Link>
-              <SiteMenu extra={extra} />
+              <SiteMenu items={siteMap(settings)} dock={dock} extra={extra} />
             </span>
           </>
         )}
@@ -58,9 +78,10 @@ export function SiteHeader({ settings, current = "", fixed = false, quiet = fals
 }
 
 export function SiteFooter({ settings }: { settings: SiteSettings }) {
+  const ui = settings.ui;
   const links = [
     settings.instagramHandle && { label: "Instagram", url: instagramUrl(settings.instagramHandle) },
-    settings.telegramUrl && { label: "קהילה בוואטסאפ", url: settings.telegramUrl },
+    settings.telegramUrl && { label: ui.communityLabel, url: settings.telegramUrl },
     settings.portfolioUrl && { label: "פורטפוליו", url: settings.portfolioUrl },
     settings.contactEmail && { label: settings.contactEmail, url: `mailto:${settings.contactEmail}` },
     ...settings.socials,
@@ -73,12 +94,15 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
         </div>
         <div className="fl">
           <nav aria-label="ניווט תחתון">
-            <Link href="/resources">מדריכים</Link>
-            <Link href="/courses">קורסים</Link>
-            <Link href="/agents">קורס סוכנים</Link>
-            <Link href="/video-editing">קורס עריכת וידאו</Link>
-            <Link href="/learn">ללמוד עוד</Link>
-            <Link href="/about">עליי</Link>
+            <Link href="/resources">{ui.navGuides}</Link>
+            <Link href="/courses">{ui.navCourses}</Link>
+            {visibleCourses(liveCourses(settings.courses)).map((c) => (
+              <Link key={c.list} href={c.path}>
+                {c.name}
+              </Link>
+            ))}
+            <Link href="/learn">{ui.navLearn}</Link>
+            <Link href="/about">{ui.navAbout}</Link>
             {links.map((l) => (
               <a key={l.url} href={l.url} target={l.url.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer">
                 <bdi>{l.label}</bdi>
