@@ -11,15 +11,6 @@ import { ArrowIcon } from "./Icons";
 
 export type MenuItem = { href: string; label: string; note: string; c: string; ci: string; external?: boolean };
 
-// Menu colours per section, the same ones the home story uses. The words come from the admin.
-export const MENU_COLORS: Record<string, { c: string; ci: string }> = {
-  "/resources": { c: "#D6FF3A", ci: "#0B0B0B" },
-  "/agents": { c: "#695AC6", ci: "#EFEDE8" },
-  "/video-editing": { c: "#FFD7D8", ci: "#86242C" },
-  "/learn": { c: "#FD572A", ci: "#0B0B0B" },
-  "/about": { c: "#EFEDE8", ci: "#0B0B0B" },
-};
-
 export function SiteMenu({ items, dock, extra = [] }: { items: MenuItem[]; dock: { href: string; label: string }[]; extra?: { label: string; url: string }[] }) {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);

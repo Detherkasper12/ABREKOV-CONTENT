@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { DEFAULT_SETTINGS, type SiteSettings } from "@/lib/settings-schema";
 import { liveCourses, visibleCourses } from "@/lib/site-schema";
-import { MENU_COLORS, SiteMenu, type MenuItem } from "./SiteMenu";
+import { SiteMenu, type MenuItem } from "./SiteMenu";
+
+// Menu colours per section, the same ones the home story uses. The words come from the admin.
+export const MENU_COLORS: Record<string, { c: string; ci: string }> = {
+  "/resources": { c: "#D6FF3A", ci: "#0B0B0B" },
+  "/agents": { c: "#695AC6", ci: "#EFEDE8" },
+  "/video-editing": { c: "#FFD7D8", ci: "#86242C" },
+  "/learn": { c: "#FD572A", ci: "#0B0B0B" },
+  "/about": { c: "#EFEDE8", ci: "#0B0B0B" },
+};
+// (Kept here, not in SiteMenu: a value imported from a client module is only a reference on the server.)
 
 export function instagramUrl(handle: string) {
   return `https://www.instagram.com/${handle.replace(/^@/, "")}/`;
