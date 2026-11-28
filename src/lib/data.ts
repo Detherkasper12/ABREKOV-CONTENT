@@ -147,7 +147,7 @@ async function loadSettings(): Promise<SiteSettings> {
   const parsed = settingsSchema.safeParse({ ...DEFAULT_SETTINGS, ...stored, home, ui, courses });
   if (!parsed.success) {
     // A broken block must never take the rest of the settings down with it.
-    const rest = settingsSchema.safeParse({ ...DEFAULT_SETTINGS, ...stored, home: DEFAULT_HOME, ui: DEFAULT_UI, courses: DEFAULT_COURSES });
+    const rest = settingsSchema.safeParse({ ...DEFAULT_SETTINGS, ...stored, home: DEFAULT_HOME, ui: DEFAULT_UI, courses: DEFAULT_COURSES, layout: {} });
     if (rest.success) return rest.data;
   }
   return parsed.success ? parsed.data : DEFAULT_SETTINGS;

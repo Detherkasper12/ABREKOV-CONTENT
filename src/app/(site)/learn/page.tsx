@@ -3,6 +3,7 @@ import { ArrowIcon } from "@/components/Icons";
 import { SiteShell } from "@/components/SiteShell";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { waitlistMetadata } from "@/components/WaitlistPage";
+import { Blocks, isEditPreview } from "@/components/Blocks";
 import { getSettings, listPublished } from "@/lib/data";
 import { paletteVars } from "@/lib/palette";
 import { liveCourses, visibleCourses } from "@/lib/site-schema";
@@ -17,7 +18,8 @@ export async function generateMetadata() {
 
 // "Learn more": every way to learn with Dima, each a real link (free guides, the courses in the works),
 // and the interest form for anything else. Answers land in /admin/subscribers.
-export default async function LearnPage() {
+export default async function LearnPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const edit = await isEditPreview(searchParams);
   const [settings, guides] = await Promise.all([getSettings(), listPublished()]);
   const ui = settings.ui;
   const all = liveCourses(settings.courses);
@@ -28,6 +30,12 @@ export default async function LearnPage() {
   ];
   return (
     <SiteShell settings={settings} current="learn" paper>
+      <Blocks
+        page="learn"
+        layout={settings.layout}
+        edit={edit}
+        core={{
+          head: (
       <div className="lw">
         <header className="page-h">
           <span className="m">LEARN MORE</span>
@@ -36,6 +44,10 @@ export default async function LearnPage() {
           </h1>
           <p {...ed("courses.learn.lead")}>{w.lead}</p>
         </header>
+      </div>
+          ),
+          main: (
+      <div className="lw">
         <div className="lg">
           <div className="paths">
             <h2 className="F" {...ed("ui.learnPathsTitle")}>
@@ -77,15 +89,20 @@ export default async function LearnPage() {
             <WaitlistForm list={w.list} consent={consentFor(w)} wishLabel={w.wishLabel} topics={w.topics} button={w.button} />
           </div>
         </div>
-        {settings.telegramUrl && (
+      </div>
+          ),
+          community: settings.telegramUrl && (
+      <div className="lw">
           <p className="wa">
             רוצה רק לקבל מדריכים חדשים?{" "}
             <a href={settings.telegramUrl} target="_blank" rel="noopener noreferrer" data-track="community_click">
               {settings.home.communityTitle || ui.communityLabel}
             </a>
           </p>
-        )}
       </div>
+          ),
+        }}
+      />
     </SiteShell>
   );
 }

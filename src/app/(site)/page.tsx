@@ -4,6 +4,7 @@ import { HomeSite, SCALE_SCRIPT } from "@/components/home/HomeSite";
 import { Hub } from "@/components/home/Hub";
 import { Story } from "@/components/home/Story";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { Blocks, isEditPreview } from "@/components/Blocks";
 import { getSettings, listPublished } from "@/lib/data";
 import { ed } from "@/lib/edit";
 
@@ -13,7 +14,8 @@ export const metadata = { alternates: { canonical: "/" } };
 
 const HOME_GUIDES = 6;
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const edit = await isEditPreview(searchParams);
   const [settings, resources] = await Promise.all([getSettings(), listPublished()]);
   const home = settings.home;
   const labels = new Map(settings.categories.map((c) => [c.slug, c.label]));
@@ -27,9 +29,14 @@ export default async function HomePage() {
       </a>
       <SiteHeader settings={settings} current="home" fixed />
       <main dir="rtl" lang="he">
-        <Story home={home} />
-        <Hub settings={settings} total={resources.length} />
-
+        <Blocks
+          page="home"
+          layout={settings.layout}
+          edit={edit}
+          core={{
+            story: <Story home={home} />,
+            hub: <Hub settings={settings} total={resources.length} />,
+            library: (
         <section className="low" id="library" aria-labelledby="lib-h">
           <div className="lw">
             <header className="lh">
@@ -61,7 +68,9 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
-
+            ),
+          }}
+        />
       </main>
       <SiteFooter settings={settings} />
     </HomeSite>

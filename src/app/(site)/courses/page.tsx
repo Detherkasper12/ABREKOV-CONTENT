@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowIcon } from "@/components/Icons";
 import { SiteShell } from "@/components/SiteShell";
+import { Blocks, isEditPreview } from "@/components/Blocks";
 import { getSettings } from "@/lib/data";
 import { paletteVars } from "@/lib/palette";
 import { liveCourses, visibleCourses } from "@/lib/site-schema";
@@ -15,13 +16,20 @@ export async function generateMetadata() {
 }
 
 // Every course has its own pre-registration page. Nothing here is for sale yet, so each card says so.
-export default async function CoursesPage() {
+export default async function CoursesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const edit = await isEditPreview(searchParams);
   const settings = await getSettings();
   const home = settings.home;
   const ui = settings.ui;
   const COURSES = visibleCourses(liveCourses(settings.courses));
   return (
     <SiteShell settings={settings} current="courses" paper>
+      <Blocks
+        page="courses"
+        layout={settings.layout}
+        edit={edit}
+        core={{
+          head: (
       <div className="lw">
         <header className="page-h">
           <span className="m">COURSES · {String(COURSES.length).padStart(2, "0")} IN PROGRESS</span>
@@ -30,6 +38,10 @@ export default async function CoursesPage() {
           </h1>
           {home.coursesText && <p {...ed("home.coursesText")}>{home.coursesText}</p>}
         </header>
+      </div>
+          ),
+          list: (
+      <div className="lw">
         <ol className="crs">
           {COURSES.map((c, i) => (
             <li key={c.list}>
@@ -59,6 +71,9 @@ export default async function CoursesPage() {
           </li>
         </ol>
       </div>
+          ),
+        }}
+      />
     </SiteShell>
   );
 }

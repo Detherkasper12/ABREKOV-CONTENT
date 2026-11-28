@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { isEditPreview } from "@/components/Blocks";
 import { WaitlistPage, waitlistMetadata } from "@/components/WaitlistPage";
 import { getSettings } from "@/lib/data";
 import { liveCourse } from "@/lib/site-schema";
@@ -16,8 +17,8 @@ export async function generateMetadata() {
   return w.hidden ? {} : waitlistMetadata(w);
 }
 
-export default async function VideoWaitlistPage() {
+export default async function VideoWaitlistPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { settings, w } = await course();
   if (w.hidden) notFound();
-  return <WaitlistPage w={w} settings={settings} />;
+  return <WaitlistPage w={w} settings={settings} edit={await isEditPreview(searchParams)} />;
 }

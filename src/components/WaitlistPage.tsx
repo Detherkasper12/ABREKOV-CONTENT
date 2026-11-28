@@ -10,6 +10,7 @@ import { liveCourses, visibleCourses, type LiveCourse } from "@/lib/site-schema"
 import { consentFor, type WaitlistConfig } from "@/lib/waitlist";
 import { ArrowIcon } from "./Icons";
 import { ed } from "@/lib/edit";
+import { Blocks } from "./Blocks";
 
 // Course pages are reached from Instagram DM funnels, so they stay out of search.
 export function waitlistMetadata(w: WaitlistConfig): Metadata {
@@ -23,11 +24,17 @@ export function waitlistMetadata(w: WaitlistConfig): Metadata {
 }
 
 // The FAQ is honest about the state of the course (no date, no price yet); Dima edits it per course.
-export function WaitlistPage({ w, settings }: { w: LiveCourse; settings: SiteSettings }) {
+export function WaitlistPage({ w, settings, edit = false }: { w: LiveCourse; settings: SiteSettings; edit?: boolean }) {
   const ui = settings.ui;
   const others = visibleCourses(liveCourses(settings.courses)).filter((o) => o.list !== w.list);
   return (
     <SiteShell settings={settings} current="courses">
+      <Blocks
+        page={w.list === "agents-course" ? "agents" : "video-editing"}
+        layout={settings.layout}
+        edit={edit}
+        core={{
+          hero: (
       <section className="wl-hero" style={paletteVars(w.palette)}>
         {w.palette === "space" && <Stars />}
         <div className="lw wlg">
@@ -64,7 +71,8 @@ export function WaitlistPage({ w, settings }: { w: LiveCourse; settings: SiteSet
           </div>
         </div>
       </section>
-      {w.faq.length > 0 && (
+          ),
+          faq: w.faq.length > 0 && (
       <section className="lw faq" aria-labelledby="faq-h">
         <span className="m">QUESTIONS</span>
         <h2 className="F" id="faq-h" {...ed("ui.courseFaqTitle")}>
@@ -84,8 +92,8 @@ export function WaitlistPage({ w, settings }: { w: LiveCourse; settings: SiteSet
           ))}
         </div>
       </section>
-      )}
-      {others.length > 0 && (
+          ),
+          more: others.length > 0 && (
         <section className="lw wl-more" aria-labelledby="more-h">
           <span className="m">MORE COURSES</span>
           <h2 className="F" id="more-h" {...ed("ui.courseMoreTitle")}>
@@ -111,7 +119,9 @@ export function WaitlistPage({ w, settings }: { w: LiveCourse; settings: SiteSet
             </li>
           </ol>
         </section>
-      )}
+          ),
+        }}
+      />
     </SiteShell>
   );
 }
