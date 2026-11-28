@@ -5,7 +5,7 @@ import { Editor } from "./Editor";
 import "./editor.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "עורך חזותי", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Визуальный редактор · ABREKOV", robots: { index: false, follow: false } };
 
 // Full screen, outside the admin panel layout: the canvas needs the whole window.
 export default async function EditorPage() {

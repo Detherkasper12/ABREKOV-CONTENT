@@ -89,7 +89,7 @@
 .site .val{position:absolute;right:40px;top:150px;max-width:330px;font-size:18px;line-height:1.5;text-align:right}
 .site .val .m{display:block;margin-bottom:8px}
 .site .glink{display:inline-flex;margin-top:12px;border-bottom:1.5px solid currentColor;font-family:var(--f-disp);font-weight:500}
-.site .s-hero{height:330vh}
+.site .s-hero{height:380vh}
 .site .pill{position:absolute;left:64px;top:170px;width:1312px;height:220px;border-radius:999px;background:var(--ink2);border:1.5px solid var(--line);transform-origin:50% 50%}
 .site .pill .trail{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:999px;background:rgba(239,237,232,.07)}
 .site .pill .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-right:120px;font-family:var(--f-disp);font-weight:600;font-size:110px;white-space:nowrap;line-height:1}
@@ -130,7 +130,7 @@
 .site .dk .mini i:nth-child(4){grid-column:span 2;background:transparent;border:2px solid var(--fg)}
 .site .dk.t-agent{border:1.5px solid color-mix(in srgb,var(--accent) 35%,transparent)}
 .site .dk .orbc{align-self:center;width:150px;height:150px;border-radius:50%;background:var(--accent);color:var(--accentInk);display:grid;place-items:center;font-family:var(--f-disp);font-weight:600;font-size:40px;box-shadow:0 0 0 14px color-mix(in srgb,var(--accent) 8%,transparent),0 0 60px color-mix(in srgb,var(--accent) 40%,transparent)}
-.site .sc.t-fintech{height:320vh}
+.site .sc.t-fintech{height:370vh}
 .site .t-fintech .cv{color:var(--fg);--mu:var(--pmu)}
 .site .t-fintech .hl{position:absolute;left:40px;top:150px;font-size:46px;line-height:1.05;text-align:left;white-space:pre-line}
 .site .big{position:absolute;left:0;right:0;top:250px;text-align:center;font-size:330px;line-height:.9;letter-spacing:-.035em;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -150,7 +150,7 @@
 .site .tgl.on::after{left:33px}
 .site .o4{right:330px;top:690px;width:220px;min-height:150px}
 .site .o4 .v{font-size:40px}
-.site .sc.t-timeline{height:460vh}
+.site .sc.t-timeline{height:510vh}
 .site .t-timeline .cv{color:var(--fg);--mu:var(--pmu)}
 .site .tc{position:absolute;left:0;right:0;top:132px;text-align:center;font-size:132px;line-height:1;direction:ltr;font-variant-numeric:tabular-nums}
 .site .strip{position:absolute;left:0;top:300px;height:470px;display:flex;direction:ltr;will-change:transform}
@@ -172,7 +172,7 @@
 .site .cur{position:absolute;left:0;top:0;display:flex;align-items:flex-start;direction:ltr;z-index:6;will-change:transform;opacity:0}
 .site .cur svg{width:20px;height:20px}
 .site .cur span{font-family:var(--f-mono);font-size:10px;background:var(--paper);color:var(--bg);border-radius:999px;padding:2.0px 8px;margin-top:16px}
-.site .sc.t-bento{height:320vh}
+.site .sc.t-bento{height:370vh}
 .site .t-bento .cv{color:var(--fg);--mu:var(--pmu);--qb:var(--accent);--qf:var(--accentInk)}
 .site .bento{position:absolute;left:40px;right:40px;top:150px;bottom:70px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:16px}
 .site .b{border-radius:30px;padding:24px 24px;position:relative;overflow:hidden;will-change:transform;min-width:0}
@@ -372,7 +372,7 @@
 .site .ft{padding-block:88px 32px}
 .site .fm.inline .row2{grid-template-columns:1fr}
 .site .cv{width:390px;height:800px}
-.site .s-hero{height:280vh}
+.site .s-hero{height:330vh}
 .site .pill{left:16px;top:150px;width:358px;height:100px}
 .site .pill .t{font-size:30px;padding-right:96px}
 .site .knob{top:12px;right:12px;width:76px;height:76px;font-size:30px;box-shadow:0 0 0 8px rgba(239,237,232,.08)}
@@ -401,7 +401,7 @@
 .site .q .m{display:none}
 .site .val{right:16px;left:16px;top:auto;bottom:24px;max-width:none;font-size:15px}
 .site .hide-m{display:none}
-.site .sc.t-fintech{height:240vh}
+.site .sc.t-fintech{height:290vh}
 .site .t-fintech .hl{left:auto;right:16px;top:120px;font-size:30px;text-align:right}
 .site .big{top:230px;font-size:104px}
 .site .big.long{font-size:72px}
@@ -417,7 +417,7 @@
 .site .tgl.on::after{left:26px}
 .site .o4{right:auto;left:230px;top:360px;width:146px;min-height:0}
 .site .o4 .v{font-size:26px}
-.site .sc.t-timeline{height:340vh}
+.site .sc.t-timeline{height:390vh}
 .site .tc{top:120px;font-size:52px}
 .site .strip{top:200px;height:360px}
 .site .fr{width:200px;height:360px;padding:24px 8px}
@@ -427,7 +427,7 @@
 .site .wave{top:630px;left:16px;right:16px}
 .site .cur:nth-child(2n){display:none}
 .site .t-timeline .val{bottom:30px}
-.site .sc.t-bento{height:240vh}
+.site .sc.t-bento{height:290vh}
 .site .bento{left:16px;right:16px;top:116px;bottom:96px;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr);gap:12px}
 .site .b{padding:16px 16px;border-radius:22px}
 .site .b h3{font-size:46px;margin-top:12px}
@@ -628,8 +628,10 @@ body:has(.site.paper){background:#EFEDE8}
 /* Slide to send: the whole pill takes the finger; the hidden chat layers above it never catch a tap. */
 .site .pill{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .site .s-hero .bubble,.site .s-hero .airow,.site .s-hero .cue{pointer-events:none}
-/* Each scene arrives on the colour the previous one ended on, then its own colour wipes in. */
-.site .sc .stage{background:var(--prev,var(--ink))}
+/* Scenes overlap the one before by a screen and a half: the next scene pins while the previous is still
+   pinned under it, and its own wipe (circle, panel, tiles, fade) covers it. No empty colour field between them. */
+.site .sc{margin-top:-150vh}
+.site .sc .stage{background:transparent}
 .site .sc.t-agent .stage{background:var(--bg)}
 
 /* Navigation: menu button, phone dock, the site map sheet */

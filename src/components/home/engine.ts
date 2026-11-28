@@ -216,6 +216,7 @@ export function startStory(site: El, snd?: Sound): () => void {
         },
       });
     } else if (tpl === "agent") {
+      const stg = $(".stage", el);
       const cvs = $<HTMLCanvasElement>("canvas", el), ctx = cvs.getContext("2d");
       const cv = $(".cv", el), g = $<SVGSVGElement>("svg.graph", el), core = $(".core", el), tasks = $(".tasks", el), clock = $(".clock", el);
       const nodes = $$(".node", el), logs = $$(".log div", el);
@@ -249,8 +250,10 @@ export function startStory(site: El, snd?: Sound): () => void {
       };
       const total = nodes.length;
       list.push({
-        el, tpl, enter: 0, moving: true, layout,
+        el, tpl, enter: 0.06, moving: true, layout,
         run(p, t) {
+          // The scene fades in over the one before it, which is still pinned underneath.
+          if (stg) stg.style.opacity = String(eio(seg(p, 0, 0.1)));
           if (ctx) {
             const W = innerWidth, H = innerHeight, cx = W * (mob ? 0.5 : 0.39), cy = H * 0.5;
             ctx.clearRect(0, 0, W, H);
@@ -384,7 +387,13 @@ export function startStory(site: El, snd?: Sound): () => void {
   function frame(t = performance.now()) {
     if (!alive) return;
     if (hero && inView(hero)) runHero(prog(hero));
-    for (const s of list) if (inView(s.el)) s.run(prog(s.el), t);
+    for (const s of list) if (inView(s.el)) {
+      const p = prog(s.el);
+      s.run(p, t);
+      // Scenes overlap: until a scene has come in, clicks go to the one underneath.
+      const stg = s.el.firstElementChild as El | null;
+      if (stg) stg.style.pointerEvents = p < s.enter ? "none" : "";
+    }
     if (fin && inView(fin)) runFin(prog(fin));
     let m = ["#0B0B0B", "#EFEDE8"];
     all.forEach((el, i) => {

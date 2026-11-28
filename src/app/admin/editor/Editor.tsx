@@ -8,6 +8,7 @@ import {
   labelOf,
   setAt,
   type Field,
+  type Lang,
 } from "@/lib/edit-fields";
 import { PALETTES, SCENE_TEMPLATES, type PaletteKey } from "@/lib/home-schema";
 import type { SiteSettings } from "@/lib/settings-schema";
@@ -17,16 +18,53 @@ import { saveSettings } from "../actions";
 // page to edit it in the panel; the page updates while you type. Changes stay a draft (kept in this
 // browser) until "פרסום" publishes them to the site.
 
-type Page = { path: string; label: string };
+type Page = { path: string; label: Record<Lang, string> };
 const PAGES: Page[] = [
-  { path: "/", label: "דף הבית" },
-  { path: "/resources", label: "מדריכים" },
-  { path: "/courses", label: "קורסים" },
-  { path: "/agents", label: "קורס סוכנים" },
-  { path: "/video-editing", label: "קורס עריכת וידאו" },
-  { path: "/learn", label: "ללמוד עוד" },
-  { path: "/about", label: "עליי" },
+  { path: "/", label: { ru: "Главная", he: "דף הבית" } },
+  { path: "/resources", label: { ru: "Гайды", he: "מדריכים" } },
+  { path: "/courses", label: { ru: "Курсы", he: "קורסים" } },
+  { path: "/agents", label: { ru: "Курс агентов", he: "קורס סוכנים" } },
+  { path: "/video-editing", label: { ru: "Курс видеомонтажа", he: "קורס עריכת וידאו" } },
+  { path: "/learn", label: { ru: "Узнать больше", he: "ללמוד עוד" } },
+  { path: "/about", label: { ru: "Обо мне", he: "עליי" } },
 ];
+const LANG = "abk-editor-lang";
+
+// The editor's own words. Russian by default (it is Dima's tool); Hebrew one click away.
+const STR = {
+  ru: {
+    tools: "Инструменты", select: "Выбор (V)", hand: "Рука (H, или пробел + перетаскивание)",
+    device: "Устройство", desktop: "Комп", phone: "Телефон",
+    drafts: (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "изменение" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "изменения" : "изменений"} в черновике`,
+    allLive: "Всё опубликовано", preview: "Открыть ↗", publishing: "Публикую…", publish: "Опубликовать",
+    published: "Опубликовано. Сайт обновлён.",
+    restore: (n: number) => `Остался неопубликованный черновик (изменений: ${n}).`, restoreYes: "Вернуть", restoreNo: "Удалить",
+    pages: "Страницы", layers: "Слои на странице", noLayers: "Здесь нет текстов для правки.",
+    site: "На всём сайте", nav: "≡ Меню и ссылки", guides: "✎ Сами гайды", other: "⚙ Остальные настройки",
+    all: "Все", page: "Страница", allTip: "Все страницы", pageTip: "Выбранная страница",
+    hint: (m: string) => `Клик по тексту: правка · колесо: сдвиг · ${m} + колесо: зум · пробел + перетаскивание: сдвиг · ${m}+Z: отменить · ${m}+Shift+Z: вернуть`,
+    allFields: "Все поля курса", address: "Адрес:",
+    howTo: "Нажми на любой текст на странице, чтобы его изменить. Сцены, курсы и вступление выбираются целым блоком.",
+    unpublished: "Не опубликовано", none: "Ничего. Всё на сайте актуально.",
+    undo: "↶ Отменить", redo: "↷ Вернуть", discard: "Выбросить черновик", changedTip: "Изменено, ещё не опубликовано",
+  },
+  he: {
+    tools: "כלים", select: "בחירה (V)", hand: "יד (H, או רווח + גרירה)",
+    device: "מכשיר", desktop: "מחשב", phone: "טלפון",
+    drafts: (n: number) => `${n} שינויים בטיוטה`,
+    allLive: "הכל מפורסם", preview: "תצוגה ↗", publishing: "מפרסם…", publish: "פרסום",
+    published: "פורסם. האתר מעודכן.",
+    restore: (n: number) => `נשארה טיוטה שלא פורסמה (${n} שינויים).`, restoreYes: "לשחזר", restoreNo: "למחוק",
+    pages: "עמודים", layers: "שכבות בעמוד", noLayers: "אין כאן טקסטים לעריכה.",
+    site: "בכל האתר", nav: "≡ תפריט וקישורים", guides: "✎ המדריכים עצמם", other: "⚙ שאר ההגדרות",
+    all: "הכל", page: "עמוד", allTip: "כל העמודים", pageTip: "העמוד הנבחר",
+    hint: (m: string) => `לחיצה על טקסט: עורכים אותו · גלגלת: תזוזה · ${m} + גלגלת: זום · רווח + גרירה: הזזה · ${m}+Z: ביטול · ${m}+Shift+Z: חזרה`,
+    allFields: "כל השדות של הקורס", address: "כתובת:",
+    howTo: "לחץ על כל טקסט בעמוד כדי לערוך אותו. סצנות, קורסים והפתיח נבחרים כבלוק שלם.",
+    unpublished: "שינויים שלא פורסמו", none: "אין. כל מה שבאתר מעודכן.",
+    undo: "↶ ביטול", redo: "↷ חזרה", discard: "זריקת הטיוטה", changedTip: "שונה, עוד לא פורסם",
+  },
+};
 const DEV = {
   desktop: { w: 1440, h: 900, cols: 3, gap: 160 },
   phone: { w: 390, h: 844, cols: 7, gap: 90 },
@@ -60,8 +98,26 @@ export function Editor({ initial }: { initial: SiteSettings }) {
   const [reload, setReload] = useState(0);
   // The frames mount on the client only, so their load events always reach the editor.
   const [mounted, setMounted] = useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- one switch after mount
-  useEffect(() => setMounted(true), []);
+  const [lang, setLang] = useState<Lang>("ru");
+  // Mac shows ⌘, Windows and Linux show Ctrl. Both keys work everywhere.
+  const [mod, setMod] = useState("Ctrl");
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- browser-only facts, readable after mount */
+    setMounted(true);
+    if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) setMod("⌘");
+    try {
+      const l = localStorage.getItem(LANG);
+      if (l === "he" || l === "ru") setLang(l);
+    } catch {}
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+  const t = STR[lang];
+  const switchLang = (l: Lang) => {
+    setLang(l);
+    try {
+      localStorage.setItem(LANG, l);
+    } catch {}
+  };
   const frames = useRef(new Map<string, HTMLIFrameElement>());
   const canvas = useRef<HTMLDivElement>(null);
   const draftRef = useRef(draft);
@@ -90,9 +146,9 @@ export function Editor({ initial }: { initial: SiteSettings }) {
   }, [draft, changes.length]);
 
   const D = DEV[device];
-  // Right to left, like the site: the first page sits at the top right.
+  // In Hebrew the first page sits at the top right, like the site; in Russian at the top left.
   const pos = (i: number) => ({
-    x: (Math.min(D.cols, PAGES.length) - 1 - (i % D.cols)) * (D.w + D.gap),
+    x: (lang === "he" ? Math.min(D.cols, PAGES.length) - 1 - (i % D.cols) : i % D.cols) * (D.w + D.gap),
     y: Math.floor(i / D.cols) * (D.h + D.gap + 60),
   });
 
@@ -263,7 +319,7 @@ export function Editor({ initial }: { initial: SiteSettings }) {
     setBusy(false);
     if (!res.ok) return setMsg({ ok: false, text: res.error });
     setBase(draftRef.current);
-    setMsg({ ok: true, text: "פורסם. האתר מעודכן." });
+    setMsg({ ok: true, text: STR[lang].published });
     try {
       localStorage.removeItem(DRAFT);
     } catch {}
@@ -273,9 +329,10 @@ export function Editor({ initial }: { initial: SiteSettings }) {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const typing = (e.target as Element)?.closest?.("input,textarea");
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !typing) {
+      const k = e.key.toLowerCase();
+      if ((e.metaKey || e.ctrlKey) && (k === "z" || k === "y") && !typing) {
         e.preventDefault();
-        if (e.shiftKey) redo();
+        if (e.shiftKey || k === "y") redo();
         else undo();
       }
       if (typing) return;
@@ -286,8 +343,8 @@ export function Editor({ initial }: { initial: SiteSettings }) {
       if (e.key === "v" || e.key === "V") setTool("select");
       if (e.key === "h" || e.key === "H") setTool("hand");
       if (e.key === "Escape") setSel(null);
-      if (e.shiftKey && e.key === "!") fit();
-      if (e.shiftKey && e.key === "@") fit(page);
+      if (e.shiftKey && e.code === "Digit1") fit();
+      if (e.shiftKey && e.code === "Digit2") fit(page);
     };
     const up = (e: KeyboardEvent) => {
       if (e.code === "Space") setSpace(false);
@@ -300,80 +357,88 @@ export function Editor({ initial }: { initial: SiteSettings }) {
     };
   }, [undo, redo, fit, page]);
 
-  const group = sel ? groupFor(sel, draft) : null;
+  const group = sel ? groupFor(sel, draft, lang) : null;
   const curPage = PAGES.find((p) => p.path === page)!;
 
   return (
-    <div className="ed" dir="rtl">
+    <div className="ed" dir={lang === "he" ? "rtl" : "ltr"} lang={lang}>
       <header className="ed-top">
         <b className="ed-logo">
           abrekov <span>· editor</span>
         </b>
-        <div className="ed-tools" role="toolbar" aria-label="כלים">
+        <div className="ed-tools" role="toolbar" aria-label={t.tools}>
           <button
             aria-pressed={tool === "select"}
             onClick={() => setTool("select")}
-            title="בחירה (V)"
+            title={t.select}
           >
             ↖
           </button>
           <button
             aria-pressed={tool === "hand"}
             onClick={() => setTool("hand")}
-            title="יד (H, או רווח + גרירה)"
+            title={t.hand}
           >
             ✋
           </button>
         </div>
         <span className="ed-where">
-          {curPage.label}
+          {curPage.label[lang]}
           {group ? ` · ${group.title}` : ""}
         </span>
-        <div className="ed-seg" role="group" aria-label="מכשיר">
+        <div className="ed-seg" role="group" aria-label={t.device}>
           <button
             aria-pressed={device === "desktop"}
             onClick={() => setDevice("desktop")}
           >
-            מחשב
+            {t.desktop}
           </button>
           <button
             aria-pressed={device === "phone"}
             onClick={() => setDevice("phone")}
           >
-            טלפון
+            {t.phone}
           </button>
         </div>
         <span className="ed-state" role="status">
           {msg ? (
             <span className={msg.ok ? "ok" : "err"}>{msg.text}</span>
           ) : changes.length ? (
-            `${changes.length} שינויים בטיוטה`
+            t.drafts(changes.length)
           ) : (
-            "הכל מפורסם"
+            t.allLive
           )}
         </span>
+        <div className="ed-seg" role="group" aria-label="Язык · שפה">
+          <button aria-pressed={lang === "ru"} onClick={() => switchLang("ru")}>
+            RU
+          </button>
+          <button aria-pressed={lang === "he"} onClick={() => switchLang("he")}>
+            HE
+          </button>
+        </div>
         <a className="ed-btn" href={page} target="_blank" rel="noreferrer">
-          תצוגה ↗
+          {t.preview}
         </a>
         <button
           className="ed-btn pub"
           onClick={publish}
           disabled={busy || !changes.length}
         >
-          {busy ? "מפרסם…" : "פרסום"}
+          {busy ? t.publishing : t.publish}
         </button>
       </header>
 
       {restore && (
         <div className="ed-restore" role="alert">
-          נשארה טיוטה שלא פורסמה ({changedPaths(base, restore).length} שינויים).
+          {t.restore(changedPaths(base, restore).length)}
           <button
             onClick={() => {
               setDraft(restore);
               setRestore(null);
             }}
           >
-            לשחזר
+            {t.restoreYes}
           </button>
           <button
             onClick={() => {
@@ -383,7 +448,7 @@ export function Editor({ initial }: { initial: SiteSettings }) {
               } catch {}
             }}
           >
-            למחוק
+            {t.restoreNo}
           </button>
         </div>
       )}
@@ -391,7 +456,7 @@ export function Editor({ initial }: { initial: SiteSettings }) {
       <aside className="ed-left">
         <section>
           <h2>
-            עמודים <span>{PAGES.length}</span>
+            {t.pages} <span>{PAGES.length}</span>
           </h2>
           {PAGES.map((p) => (
             <button
@@ -404,14 +469,14 @@ export function Editor({ initial }: { initial: SiteSettings }) {
                 fit(p.path);
               }}
             >
-              ▣ {p.label}
+              ▣ {p.label[lang]}
             </button>
           ))}
         </section>
         <section>
-          <h2>שכבות בעמוד</h2>
+          <h2>{t.layers}</h2>
           {layers.length === 0 && (
-            <p className="ed-mu">אין כאן טקסטים לעריכה.</p>
+            <p className="ed-mu">{t.noLayers}</p>
           )}
           {layers.map((l) => (
             <button
@@ -428,18 +493,18 @@ export function Editor({ initial }: { initial: SiteSettings }) {
                   ?.scrollIntoView({ block: "center", behavior: "smooth" });
               }}
             >
-              {labelOf(l, draft)}
+              {labelOf(l, draft, lang)}
             </button>
           ))}
         </section>
         <section>
-          <h2>בכל האתר</h2>
+          <h2>{t.site}</h2>
           <button
             className="ed-row"
             aria-current={sel === "ui.nav"}
             onClick={() => setSel("ui.nav")}
           >
-            ≡ תפריט וקישורים
+            {t.nav}
           </button>
           {(
             Object.keys(draft.courses) as (keyof SiteSettings["courses"])[]
@@ -454,10 +519,10 @@ export function Editor({ initial }: { initial: SiteSettings }) {
             </button>
           ))}
           <a className="ed-row" href="/admin">
-            ✎ המדריכים עצמם
+            {t.guides}
           </a>
           <a className="ed-row" href="/admin/settings">
-            ⚙ שאר ההגדרות
+            {t.other}
           </a>
         </section>
       </aside>
@@ -509,7 +574,7 @@ export function Editor({ initial }: { initial: SiteSettings }) {
                     fit(p.path);
                   }}
                 >
-                  {p.label}
+                  {p.label[lang]}
                 </button>
                 {mounted && (
                   <iframe
@@ -519,7 +584,7 @@ export function Editor({ initial }: { initial: SiteSettings }) {
                       else frames.current.delete(p.path);
                     }}
                     src={p.path}
-                    title={p.label}
+                    title={p.label[lang]}
                     width={D.w}
                     height={D.h}
                     style={{ pointerEvents: panning ? "none" : "auto" }}
@@ -531,18 +596,15 @@ export function Editor({ initial }: { initial: SiteSettings }) {
           })}
         </div>
         <div className="ed-zoom">
-          <button onClick={() => fit()} title="כל העמודים (Shift+1)">
-            הכל
+          <button onClick={() => fit()} title={`${t.allTip} (Shift+1)`}>
+            {t.all}
           </button>
-          <button onClick={() => fit(page)} title="העמוד הנבחר (Shift+2)">
-            עמוד
+          <button onClick={() => fit(page)} title={`${t.pageTip} (Shift+2)`}>
+            {t.page}
           </button>
           <span>{Math.round(view.z * 100)}%</span>
         </div>
-        <p className="ed-hint">
-          לחיצה על טקסט: עורכים אותו · גלגלת: תזוזה · Ctrl/⌘ + גלגלת: זום · רווח
-          + גרירה: הזזה · ⌘Z: ביטול
-        </p>
+        <p className="ed-hint">{t.hint(mod)}</p>
       </main>
 
       <aside className="ed-right">
@@ -551,19 +613,19 @@ export function Editor({ initial }: { initial: SiteSettings }) {
             <h2>{group.title}</h2>
             {group.note && (
               <button className="ed-link" onClick={() => setSel(group.note!)}>
-                כל השדות של{" "}
+                {t.allFields}:{" "}
                 {
                   draft.courses[
                     group.note.split(".")[1] as keyof SiteSettings["courses"]
                   ]?.name
-                }{" "}
-                ←
+                }
               </button>
             )}
             {group.fields.map((f) => (
               <FieldEditor
                 key={f.path}
                 f={f}
+                tip={t.changedTip}
                 value={getAt(draft, f.path)}
                 changed={changes.includes(f.path)}
                 onChange={(v) => change(f.path, v)}
@@ -572,25 +634,24 @@ export function Editor({ initial }: { initial: SiteSettings }) {
           </section>
         ) : (
           <section>
-            <h2>{curPage.label}</h2>
+            <h2>{curPage.label[lang]}</h2>
             <p className="ed-mu">
-              כתובת:{" "}
+              {t.address}{" "}
               <span className="ltr">
                 abrekov4u.com{page === "/" ? "" : page}
               </span>
             </p>
             <p className="ed-mu">
-              לחץ על כל טקסט בעמוד כדי לערוך אותו. סצנות, קורסים והפתיח נבחרים
-              כבלוק שלם.
+              {t.howTo}
             </p>
           </section>
         )}
         <section>
           <h2>
-            שינויים שלא פורסמו <span>{changes.length}</span>
+            {t.unpublished} <span>{changes.length}</span>
           </h2>
           {changes.length === 0 && (
-            <p className="ed-mu">אין. כל מה שבאתר מעודכן.</p>
+            <p className="ed-mu">{t.none}</p>
           )}
           {changes.slice(0, 30).map((c) => (
             <button
@@ -598,16 +659,16 @@ export function Editor({ initial }: { initial: SiteSettings }) {
               className="ed-row sub"
               onClick={() => setSel(c.match(/^home\.scenes#[^.]+/)?.[0] ?? c)}
             >
-              ✎ {labelOf(c, draft)}
+              ✎ {labelOf(c, draft, lang)}
             </button>
           ))}
           {changes.length > 0 && (
             <div className="ed-acts">
               <button onClick={undo} disabled={!hist.past.length}>
-                ↶ ביטול
+                {t.undo}
               </button>
               <button onClick={redo} disabled={!hist.future.length}>
-                ↷ חזרה
+                {t.redo}
               </button>
               <button
                 onClick={() => {
@@ -618,7 +679,7 @@ export function Editor({ initial }: { initial: SiteSettings }) {
                   setDraft(base);
                 }}
               >
-                זריקת הטיוטה
+                {t.discard}
               </button>
             </div>
           )}
@@ -630,11 +691,13 @@ export function Editor({ initial }: { initial: SiteSettings }) {
 
 function FieldEditor({
   f,
+  tip,
   value,
   changed,
   onChange,
 }: {
   f: Field;
+  tip: string;
   value: unknown;
   changed: boolean;
   onChange: (v: unknown) => void;
@@ -643,7 +706,7 @@ function FieldEditor({
   const lbl = (
     <span className="ed-lbl">
       {f.label}
-      {changed && <i title="שונה, עוד לא פורסם" />}
+      {changed && <i title={tip} />}
     </span>
   );
   if (f.kind === "toggle")
@@ -704,6 +767,7 @@ function FieldEditor({
       {f.kind === "area" ? (
         <textarea
           id={id}
+          dir="auto"
           rows={Math.min(
             8,
             Math.max(3, String(value ?? "").split("\n").length + 1),
@@ -715,7 +779,7 @@ function FieldEditor({
         <input
           id={id}
           value={String(value ?? "")}
-          dir={f.kind === "url" ? "ltr" : undefined}
+          dir={f.kind === "url" ? "ltr" : "auto"}
           onChange={(e) => onChange(e.target.value)}
         />
       )}
