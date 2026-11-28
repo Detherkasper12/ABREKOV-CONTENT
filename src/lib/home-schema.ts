@@ -68,6 +68,11 @@ export const homeSchema = z.object({
   courseText: t(400),
   communityTitle: t(60),
   communityText: t(160),
+  hubTitle: t(60),
+  hubText: t(300),
+  coursesTitle: t(40),
+  coursesText: t(300),
+  aboutText: t(1500),
 });
 export type HomeContent = z.infer<typeof homeSchema>;
 
@@ -155,6 +160,11 @@ export const DEFAULT_HOME: HomeContent = {
   courseText: "קורס על סוכנים שבונים בשבילך פלטפורמות. הוא עוד בדרך: תשאיר פרטים ותשמע עליו ראשון. בלי ספאם, אפשר לצאת מתי שרוצים.",
   communityTitle: "קהילה בוואטסאפ",
   communityText: "כל מדריך חדש מגיע לשם קודם.",
+  hubTitle: "מה יש כאן.",
+  hubText: "מדריכים חינם, קורסים בדרך וקהילה. כל אחד מוביל לעמוד משלו.",
+  coursesTitle: "קורסים.",
+  coursesText: "הקורסים עוד בבנייה. אפשר להירשם לרשימת ההמתנה של כל אחד, חינם ובלי התחייבות, ולשמוע עליו ראשון.",
+  aboutText: "",
 };
 
 // "LABEL | value" lines; a line without "|" has an empty label.

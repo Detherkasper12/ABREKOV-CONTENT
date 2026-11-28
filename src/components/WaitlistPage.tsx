@@ -5,7 +5,8 @@ import { SiteShell } from "@/components/SiteShell";
 import { Stars } from "@/components/Stars";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { paletteVars } from "@/lib/palette";
-import { consentFor, type WaitlistConfig } from "@/lib/waitlist";
+import { consentFor, WAITLISTS, type WaitlistConfig } from "@/lib/waitlist";
+import { ArrowIcon } from "./Icons";
 
 // Course pages are reached from Instagram DM funnels, so they stay out of search.
 export function waitlistMetadata(w: WaitlistConfig): Metadata {
@@ -26,13 +27,18 @@ const FAQ = [
 ];
 
 export function WaitlistPage({ w }: { w: WaitlistConfig }) {
+  const others = [WAITLISTS["agents-course"], WAITLISTS["video-course"]].filter((o) => o.list !== w.list);
   return (
-    <SiteShell current={w.list === "agents-course" ? "agents" : ""}>
+    <SiteShell current="courses">
       <section className="wl-hero" style={paletteVars(w.palette)}>
         {w.palette === "space" && <Stars />}
         <div className="lw wlg">
           <div>
-            <span className="m">COURSE · WAITLIST</span>
+            <nav className="crumbs" aria-label="פירורי לחם">
+              <Link href="/courses">קורסים</Link>
+              <span aria-hidden>/</span>
+              <span className="m">COURSE · WAITLIST</span>
+            </nav>
             <h1 className="F">{w.title}</h1>
             <p className="sub">{w.lead}</p>
             <div className="stat">
@@ -71,6 +77,33 @@ export function WaitlistPage({ w }: { w: WaitlistConfig }) {
           ))}
         </div>
       </section>
+      {others.length > 0 && (
+        <section className="lw wl-more" aria-labelledby="more-h">
+          <span className="m">MORE COURSES</span>
+          <h2 className="F" id="more-h">
+            עוד קורסים בדרך.
+          </h2>
+          <ol className="crs">
+            {others.map((o) => (
+              <li key={o.list}>
+                <Link className="path" href={o.path} style={paletteVars(o.palette)}>
+                  <span className="m">בקרוב · רשימת המתנה</span>
+                  <b className="F">{o.title}</b>
+                  <span className="go" aria-hidden>
+                    <ArrowIcon />
+                  </span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link className="path ghost" href="/courses">
+                <span className="m">ALL COURSES</span>
+                <b className="F">לכל הקורסים</b>
+              </Link>
+            </li>
+          </ol>
+        </section>
+      )}
     </SiteShell>
   );
 }

@@ -763,3 +763,151 @@ body:has(.site.paper){background:#EFEDE8}
   .site .path .go{top:auto;bottom:24px;translate:none;left:24px}
 }
 .site .gd .meta bdi{white-space:nowrap}
+
+/* ---------- Chat styles for the hero conversation: [data-chat=a] app window, b messenger, c phone ---------- */
+.site .chat-x{position:absolute;inset:0;opacity:var(--ch,0);pointer-events:none}
+.site .chat-x>*{display:none}
+.site .s-hero[data-chat] .cue{display:none}
+.site .cx-comp{position:absolute;display:none;align-items:center;justify-content:space-between;border:1.5px solid #333;background:#171717;font-size:17px;color:#6d6a63}
+.site .cx-comp .send{display:grid;place-items:center;flex:none;color:var(--ink)}
+.site .cx-comp .send .ico{width:50%;height:50%}
+.site .s-hero[data-chat] .cx-comp{display:flex}
+/* A: an app window with a sidebar, Claude-like */
+.site [data-chat=a] .cx-win{display:block;position:absolute;left:150px;right:40px;top:60px;bottom:40px;border-radius:28px;background:#121212;border:1.5px solid var(--line);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.site .cx-bar{height:52px;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--line);direction:ltr}
+.site .cx-bar .dots{display:flex;gap:8px}.site .cx-bar .dots i{width:12px;height:12px;border-radius:50%;background:#2e2e2e}
+.site .cx-bar .m{flex:1;text-align:center;padding-right:68px}
+.site .cx-side{position:absolute;right:0;top:52px;bottom:0;width:220px;border-left:1px solid var(--line);background:#0e0e0e;padding:20px 16px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.site .cx-side span{padding:8px 10px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site .cx-side .new{border:1.5px solid var(--line);font-family:var(--f-disp);color:var(--paper);margin-bottom:12px}
+.site .cx-side .on{background:#1d1d1d;color:var(--paper)}
+.site [data-chat=a] .cx-comp{left:190px;right:300px;top:762px;height:64px;border-radius:22px;padding:0 12px 0 0;padding-inline:20px 12px}
+.site [data-chat=a] .cx-comp .send{width:42px;height:42px;border-radius:12px;background:var(--paper)}
+.site [data-chat=a] .bubble{right:300px;top:140px;background:#262626;color:var(--paper);font-size:30px;font-weight:500;padding:16px 26px;border-radius:24px 24px 6px 24px}
+.site [data-chat=a] .airow{right:300px;top:236px;width:860px}
+.site [data-chat=a] .airow .av{border-radius:12px;border:0;background:#FD572A}
+.site [data-chat=a] .airow .av i{width:16px;height:16px;border-radius:2px;background:var(--ink);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.site [data-chat=a] .airow .tx{font-size:21px}
+.site [data-chat=a] .cards{right:366px;width:794px;top:380px}
+/* B: a full-screen messenger */
+.site [data-chat=b] .cx-head{display:flex;position:absolute;left:0;right:0;top:80px;height:72px;align-items:center;gap:14px;padding-right:270px;border-bottom:1px solid var(--line)}
+.site .cx-head .who{display:flex;flex-direction:column;gap:2px}
+.site .cx-head b{font-family:var(--f-disp);font-weight:600;font-size:20px}
+.site .cx-head .m{color:var(--lime,#D6FF3A)}
+.site [data-chat=b] .cx-day{display:block;position:absolute;left:50%;top:176px;transform:translateX(-50%);border:1px solid var(--line);border-radius:999px;padding:6px 16px}
+.site [data-chat=b] .cx-tick{display:block;position:absolute;right:276px;top:342px}
+.site [data-chat=b] .bubble{top:216px;font-size:44px}
+.site [data-chat=b] .airow{top:380px}
+.site [data-chat=b] .cards{top:520px;right:336px;width:834px}
+.site [data-chat=b] .cx-comp{left:270px;right:270px;top:782px;height:64px;border-radius:999px;background:var(--ink2);border-color:var(--line);padding-inline:24px 10px}
+.site [data-chat=b] .cx-comp .send{width:46px;height:46px;border-radius:50%;background:#D6FF3A}
+/* C: a big phone, the answers burst out around it */
+.site [data-chat=c] .cx-phone{display:block;position:absolute;left:520px;width:400px;top:66px;height:810px;border-radius:60px;border:10px solid #1f1f1f;background:#121212;box-shadow:0 50px 140px rgba(0,0,0,.7),inset 0 0 0 1.5px #333}
+.site .cx-phone .notch{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:110px;height:30px;border-radius:999px;background:#050505}
+.site [data-chat=c] .cx-head{display:flex;position:absolute;left:530px;right:530px;top:126px;height:64px;align-items:center;gap:12px;padding-right:22px;border-bottom:1px solid var(--line)}
+.site [data-chat=c] .cx-head .av{width:36px;height:36px}
+.site [data-chat=c] .cx-head b{font-size:17px}
+.site [data-chat=c] .bubble{right:548px;top:214px;font-size:24px;padding:12px 20px;border-radius:22px 22px 6px 22px;max-width:340px}
+.site [data-chat=c] .cx-tick{display:block;position:absolute;right:552px;top:280px}
+.site [data-chat=c] .airow{right:548px;width:344px;top:316px;gap:10px}
+.site [data-chat=c] .airow .av{width:32px;height:32px}
+.site [data-chat=c] .airow .tx{font-size:16px;padding-top:4px}
+.site [data-chat=c] .cx-comp{left:546px;right:546px;top:790px;height:52px;border-radius:999px;padding-inline:18px 6px;font-size:15px}
+.site [data-chat=c] .cx-comp .send{width:40px;height:40px;border-radius:50%;background:var(--paper)}
+.site [data-chat=c] .cards{right:76px;width:1288px;top:250px;grid-template-columns:200px 200px 440px 200px 200px;align-items:start}
+.site [data-chat=c] .cards a{height:220px}
+.site [data-chat=c] .cards a{border:0;background:var(--cb);color:var(--cf);justify-content:space-between;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.site [data-chat=c] .cards a .m{color:inherit;opacity:.7}
+.site [data-chat=c] .cards a i{background:var(--cf)!important}
+.site [data-chat=c] .cards a:nth-child(1){grid-column:1;rotate:-7deg;margin-top:-30px}
+.site [data-chat=c] .cards a:nth-child(2){grid-column:2;rotate:5deg;margin-top:150px}
+.site [data-chat=c] .cards a:nth-child(3){grid-column:4;rotate:-4deg;margin-top:120px}
+.site [data-chat=c] .cards a:nth-child(4){grid-column:5;rotate:8deg;margin-top:-40px}
+.site [data-chat=c] .cards a:nth-child(n+5){display:none}
+@media (max-width:759px){
+.site [data-chat=a] .cx-win{left:8px;right:8px;top:70px;bottom:16px;border-radius:22px}
+.site .cx-bar{height:40px}.site .cx-bar .m{font-size:9px;padding-right:44px}
+.site .cx-side{display:none}
+.site [data-chat=a] .bubble{right:24px;top:130px;font-size:20px;padding:12px 18px}
+.site [data-chat=a] .airow{right:24px;width:342px;top:200px}
+.site [data-chat=a] .airow .tx{font-size:16px}
+.site [data-chat=a] .cards{right:24px;width:342px;top:372px}
+.site [data-chat=a] .cx-comp{left:22px;right:22px;top:716px;height:52px;font-size:15px;padding-inline:16px 6px}
+.site [data-chat=a] .cx-comp .send{width:38px;height:38px}
+.site [data-chat=b] .cx-head{top:84px;height:56px;padding-right:16px}
+.site .cx-head b{font-size:17px}
+.site [data-chat=b] .cx-day{top:152px}
+.site [data-chat=b] .bubble{top:186px;font-size:22px}
+.site [data-chat=b] .cx-tick{right:20px;top:250px}
+.site [data-chat=b] .airow{top:276px}
+.site [data-chat=b] .airow .tx{font-size:16px}
+.site [data-chat=b] .cards{top:430px;right:16px;width:358px}
+.site [data-chat=b] .cx-comp{left:12px;right:12px;top:726px;height:56px;font-size:15px}
+.site [data-chat=b] .cx-comp .send{width:42px;height:42px}
+.site [data-chat=c] .cx-phone{left:12px;width:366px;top:62px;height:726px;border-radius:48px;border-width:8px}
+.site [data-chat=c] .cx-head{left:20px;right:20px;top:110px;height:52px}
+.site [data-chat=c] .bubble{right:34px;top:178px;font-size:19px;max-width:300px}
+.site [data-chat=c] .cx-tick{right:38px;top:234px}
+.site [data-chat=c] .airow{right:34px;width:322px;top:258px}
+.site [data-chat=c] .airow .tx{font-size:15px;min-height:100px}
+.site [data-chat=c] .cards{right:24px;width:342px;top:400px;grid-template-columns:1fr 1fr;gap:14px}
+.site [data-chat=c] .cards a{height:120px}
+.site [data-chat=c] .cards a{grid-column:auto!important;margin-top:0!important}
+.site [data-chat=c] .cards a:nth-child(odd){rotate:-4deg}.site [data-chat=c] .cards a:nth-child(even){rotate:4deg}
+.site [data-chat=c] .cx-comp{left:30px;right:30px;top:722px;height:48px}
+}
+
+/* ---------- Hub: the map of the site under the home story ---------- */
+.site .hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.site .ht{position:relative;display:flex;flex-direction:column;gap:12px;min-height:260px;padding:28px 28px 96px;border-radius:36px;background:var(--bg);color:var(--fg);overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.site .ht:hover{transform:translateY(-4px)}
+.site .ht b{font-size:clamp(30px,2.8vw,44px);line-height:1;font-weight:600}
+.site .ht .tx{font-size:16px;line-height:1.55;opacity:.86;max-width:40ch}
+.site .ht .st{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;color:var(--pmu,var(--mute));font-size:11px}
+.site .ht .st i{width:8px;height:8px;border-radius:50%;background:#3BD16F;box-shadow:0 0 0 4px rgba(59,209,111,.2)}
+.site .ht .st.soon i{background:#FFB020;box-shadow:0 0 0 4px rgba(255,176,32,.2)}
+.site .ht .go{position:absolute;left:24px;bottom:24px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accentInk);transition:transform .25s}
+.site .ht:hover .go{transform:translateX(-6px)}
+.site .ht-g{grid-column:span 2;grid-row:span 2;min-height:536px;justify-content:flex-end}
+.site .ht-g b{font-size:clamp(56px,7vw,120px);line-height:.9}
+.site .ht-g .tx{font-size:19px}
+.site .ht-a{grid-column:1/-1;min-height:240px;padding-left:220px}
+.site .ht-a img{position:absolute;left:24px;top:24px;width:150px;height:186px;object-fit:cover;border-radius:24px;rotate:-3deg}
+.site .ht-a .go{left:auto;right:28px}
+.site .ht-c{border:1.5px solid var(--line)}
+.site .ht-c .st i{background:#25D366;box-shadow:0 0 0 4px rgba(37,211,102,.2)}
+@media (max-width:1023px){
+  .site .hub{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .site .ht-g{min-height:420px}
+  .site .ht-a{padding-left:200px}
+}
+@media (max-width:759px){
+  .site .hub{grid-template-columns:minmax(0,1fr);gap:12px}
+  .site .ht,.site .ht-g,.site .ht-a{grid-column:auto;grid-row:auto}
+  .site .ht{min-height:0;padding:24px 24px 88px;border-radius:28px}
+  .site .ht-g{min-height:340px}
+  .site .ht-a{padding-left:24px;padding-top:172px}
+  .site .ht-a img{left:auto;right:24px;top:24px;width:112px;height:132px}
+}
+
+/* ---------- /courses, /about and the course pages ---------- */
+.site .crs{list-style:none;margin:0;padding:0 0 40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.site .crs .path{height:100%;min-height:220px;align-content:start}
+.site .crs .gd-note{margin-top:8px;font-size:14px;opacity:.7}
+.site .crs .path.ghost{background:transparent;color:var(--fg,var(--paper));border:1.5px solid var(--line);padding-left:24px}
+.site .about-pg{padding-block:72px 40px}
+.site .about-pg h1{font-size:clamp(64px,9vw,140px);line-height:.88;margin-top:16px}
+.site .abtx .ap{font-size:18px;line-height:1.65;color:var(--soft);margin-top:20px;max-width:60ch}
+.site .about-next{padding-block:40px 24px;display:grid;gap:16px}
+.site .about-next .crs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.site .about-next .path{min-height:180px}
+.site .wl-more{padding-block:24px 64px;display:grid;gap:16px}
+.site .wl-more h2{font-size:clamp(36px,4.4vw,64px);line-height:.95;margin-bottom:16px}
+.site .wl-more .path{min-height:160px}
+.site .wlg .crumbs{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--pmu,var(--mute))}
+.site .wlg .crumbs a{border-bottom:1.5px solid currentColor;color:var(--fg)}
+@media (max-width:759px){
+  .site .crs,.site .about-next .crs{grid-template-columns:minmax(0,1fr)}
+  .site .crs .path{min-height:0}
+  .site .crs .path.ghost{padding-bottom:24px}
+}

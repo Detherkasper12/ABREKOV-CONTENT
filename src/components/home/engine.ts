@@ -324,6 +324,7 @@ export function startStory(site: El): () => void {
       c.style.pointerEvents = t > 0.5 ? "" : "none";
     });
     cue.style.opacity = String(seg(p, 0.85, 0.92));
+    hero.style.setProperty("--ch", String(seg(p, 0.42, 0.5)));
   }
 
   /* ---------- finale: the bad prompt is struck, the good one types out ---------- */

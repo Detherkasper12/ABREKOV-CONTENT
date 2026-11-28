@@ -263,6 +263,9 @@ export function HomeEditor({ home, onChange }: { home: HomeContent; onChange: (h
           <F label="כותרת עליי">{text("aboutTitle")}</F>
           <F label="משפט עליי">{text("aboutLine")}</F>
         </div>
+        <F label="טקסט בעמוד עליי" hint="שורה חדשה = פסקה חדשה. מוצג בעמוד /about">
+          {text("aboutText", { area: true, rows: 5 })}
+        </F>
         <F label="שורות עליי" hint={'שורה לכל שורה: "LABEL | טקסט". שורת Instagram נוספת לבד.'}>
           {text("aboutRows", { area: true, rows: 3 })}
         </F>
@@ -271,12 +274,13 @@ export function HomeEditor({ home, onChange }: { home: HomeContent; onChange: (h
           <UploadButton accept="image/png,image/jpeg,image/webp,image/avif" label="העלאת תמונה" onUploaded={(f) => set({ aboutPhoto: f.url })} />
         </F>
         <div className="grid gap-3 sm:grid-cols-2">
-          <F label="קורס: שורה קטנה למעלה">{text("courseEyebrow")}</F>
-          <F label="קורס: כותרת">{text("courseTitle")}</F>
+          <F label="מפת האתר: כותרת" hint="הבלוק עם כל הסקציות, אחרי הסיפור">
+            {text("hubTitle")}
+          </F>
+          <F label="מפת האתר: טקסט">{text("hubText", { area: true, rows: 2 })}</F>
+          <F label="עמוד הקורסים: כותרת">{text("coursesTitle")}</F>
+          <F label="עמוד הקורסים: טקסט">{text("coursesText", { area: true, rows: 2 })}</F>
         </div>
-        <F label="קורס: טקסט" hint="הטופס נשמר לרשימת ההמתנה של קורס הסוכנים">
-          {text("courseText", { area: true })}
-        </F>
         <div className="grid gap-3 sm:grid-cols-2">
           <F label="קהילה: כותרת" hint="מוצג רק אם יש קישור לוואטסאפ">
             {text("communityTitle")}

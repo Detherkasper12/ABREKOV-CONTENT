@@ -370,6 +370,46 @@ export function Story({ home }: { home: HomeContent }) {
                 <DeckCard key={s.id} s={s} i={i} />
               ))}
             </div>
+            {/* Chat chrome: the frame the conversation sits in. Which one shows is set by data-chat on the hero. */}
+            <div className="chat-x" aria-hidden>
+              <div className="cx-phone">
+                <span className="notch" />
+              </div>
+              <div className="cx-win">
+                <div className="cx-bar">
+                  <span className="dots">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="m">CLAUDE · NEW CHAT</span>
+                </div>
+                <div className="cx-side">
+                  <span className="new">+ צ׳אט חדש</span>
+                  <span className="on">{home.prompt}</span>
+                  <span>רעיון לאפליקציה</span>
+                  <span>עריכת וידאו</span>
+                  <span>סוכן למחקר</span>
+                </div>
+              </div>
+              <div className="cx-head">
+                <span className="av">
+                  <i />
+                </span>
+                <span className="who">
+                  <b>Claude</b>
+                  <span className="m">ONLINE</span>
+                </span>
+              </div>
+              <span className="cx-day m">היום</span>
+              <span className="cx-tick m">נשלח ✓✓</span>
+              <div className="cx-comp">
+                <span>שאל משהו…</span>
+                <span className="send">
+                  <ArrowIcon />
+                </span>
+              </div>
+            </div>
             <div className="bubble" aria-hidden>
               {home.prompt}
             </div>
@@ -388,7 +428,7 @@ export function Story({ home }: { home: HomeContent }) {
             </p>
             <div className="cards">
               {scenes.map((s, i) => (
-                <a key={s.id} href={`#s-${s.id}`} style={{ opacity: 0 }}>
+                <a key={s.id} href={`#s-${s.id}`} style={{ opacity: 0, "--cb": palette(s.palette).bg, "--cf": palette(s.palette).fg } as CSSProperties}>
                   <i style={{ background: palette(s.palette).dot }} />
                   <b>{s.name}</b>
                   <span className="m">ANSWER {n2(i)}</span>
