@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DEFAULT_SETTINGS, type SiteSettings } from "@/lib/settings-schema";
 import { liveCourses, visibleCourses } from "@/lib/site-schema";
 import { SiteMenu, type MenuItem } from "./SiteMenu";
+import { SiteSound } from "./SiteSound";
 import { ed } from "@/lib/edit";
 
 // Menu colours per section, the same ones the home story uses. The words come from the admin.
@@ -55,6 +56,7 @@ export function SiteHeader({ settings: given, current = "", fixed = false, quiet
         </Link>
         {quiet ? (
           <span className="hb">
+            <SiteSound />
             <Link className="back" href="/">
               יש עוד באתר ←
             </Link>
@@ -76,6 +78,7 @@ export function SiteHeader({ settings: given, current = "", fixed = false, quiet
               </Link>
             </nav>
             <span className="hb">
+              <SiteSound />
               <Link className="tk" href="/resources" {...ed("ui.navCta")}>
                 {ui.navCta}
               </Link>
