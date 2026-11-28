@@ -3,6 +3,8 @@
 // "courses.agents-course.title" (one field of it), "home.scenes#app" (a whole scene), "home.hero", "home.fin".
 import type { SiteSettings } from "./settings-schema";
 
+export type Lang = "ru" | "he";
+
 export type FieldKind = "text" | "area" | "palette" | "toggle" | "template" | "url";
 export type Field = { path: string; label: string; kind: FieldKind; hint?: string };
 export type Group = { title: string; fields: Field[]; note?: string };
@@ -90,17 +92,111 @@ const SCENE: [string, string, FieldKind, string?][] = [
   ["items", "פריטים (שורה לכל פריט)", "area"],
 ];
 
-export function groupFor(path: string, s: SiteSettings): Group | null {
+
+// The same labels in Russian: the editor is for Dima, so Russian is the default and Hebrew a switch.
+const UI_RU: Record<string, string> = {
+  navGuides: "Меню: Гайды",
+  navCourses: "Меню: Курсы",
+  navLearn: "Меню: Узнать больше",
+  navAbout: "Меню: Обо мне",
+  navHome: "Панель в телефоне: Главная",
+  navCta: "Кнопка в шапке",
+  menuGuidesNote: "Меню: строка у Гайдов",
+  menuLearnNote: "Меню: строка у «Узнать больше»",
+  menuAboutNote: "Меню: строка у «Обо мне»",
+  communityLabel: "Название сообщества в меню и подвале",
+  hubGuidesText: "Карта сайта: текст про гайды",
+  hubLearnText: "Карта сайта: текст «Узнать больше»",
+  coursesOtherTitle: "Курсы: последняя карточка, заголовок",
+  coursesOtherText: "Курсы: последняя карточка, текст",
+  courseFaqTitle: "Страница курса: заголовок вопросов",
+  courseMoreTitle: "Страница курса: заголовок «ещё курсы»",
+  courseFormTitle: "Страница курса: заголовок формы",
+  courseStateLine: "Страница курса: строка статуса",
+  learnPathsTitle: "Узнать больше: заголовок путей",
+  learnGuidesText: "Узнать больше: текст про гайды",
+  learnOtherTitle: "Узнать больше: последняя карточка, заголовок",
+  learnOtherText: "Узнать больше: последняя карточка, текст",
+  learnFormTitle: "Узнать больше: заголовок формы",
+};
+
+const HOME_RU: Record<string, [string, string?]> = {
+  prompt: ["Плохой промпт"],
+  lead: ["Текст под промптом", "Первое предложение — заголовок страницы"],
+  hint: ["Подсказка «потяни»"],
+  skipLabel: ["Кнопка «сразу к гайдам»"],
+  aiReply: ["Ответ ИИ"],
+  aiNote: ["Серая строка после ответа"],
+  finalePrompt: ["Хороший промпт"],
+  finaleTitle: ["Заголовок в конце", "Новая строка = перенос"],
+  libraryTitle: ["Заголовок гайдов"],
+  libraryText: ["Текст гайдов"],
+  aboutTitle: ["Заголовок «обо мне»"],
+  aboutLine: ["Фраза обо мне"],
+  aboutText: ["Текст на странице «обо мне»", "Новая строка = новый абзац"],
+  aboutRows: ["Строки «обо мне»", "В каждой строке: ПОДПИСЬ | текст"],
+  aboutPhoto: ["Фото (ссылка)"],
+  hubTitle: ["Карта сайта: заголовок"],
+  hubText: ["Карта сайта: текст"],
+  coursesTitle: ["Страница курсов: заголовок"],
+  coursesText: ["Страница курсов: текст"],
+  communityTitle: ["Сообщество: заголовок"],
+  communityText: ["Сообщество: текст"],
+};
+
+const COURSE_RU: Record<string, [string, string?]> = {
+  hidden: ["Скрыт с сайта", "Скрытый курс пропадает отовсюду, его страница не открывается"],
+  name: ["Короткое имя", "В меню, на карте сайта и в подвале"],
+  statusLabel: ["Статус", "Например: בקרוב · רשימת המתנה"],
+  title: ["Заголовок страницы"],
+  lead: ["Вступление"],
+  description: ["Короткое описание", "Для Google и для карточки на карте сайта"],
+  palette: ["Цвета"],
+  wishLabel: ["Вопрос в форме"],
+  button: ["Кнопка формы"],
+  consent: ["Текст согласия"],
+  guideLabel: ["Бесплатный гайд: название"],
+  guideHref: ["Бесплатный гайд: ссылка"],
+  faq: ["Вопросы и ответы", "В каждой строке: вопрос | ответ"],
+  offerTitle: ["Предложение в конце гайда: заголовок"],
+  offerText: ["Предложение в конце гайда: текст"],
+  offerButton: ["Предложение в конце гайда: кнопка"],
+};
+
+const SCENE_RU: Record<string, string> = {
+  enabled: "Показывать",
+  name: "Имя в карточке ответа",
+  prompt: "Промпт вверху сцены",
+  template: "Шаблон",
+  palette: "Цвета",
+  title: "Заголовок",
+  big: "Большое число / слово",
+  value: "Строка о пользе",
+  ctaLabel: "Кнопка",
+  ctaHref: "Ссылка кнопки",
+  items: "Пункты (строка на пункт)",
+};
+
+const TITLES = {
+  nav: { ru: "Меню", he: "תפריט" },
+  hero: { ru: "Вступление (чат)", he: "פתיח (הצ'אט)" },
+  fin: { ru: "Финал: хороший промпт", he: "הסוף: הפרומפט הטוב" },
+  scene: { ru: "Сцена", he: "סצנה" },
+};
+
+export function groupFor(path: string, s: SiteSettings, lang: Lang = "he"): Group | null {
+  const ruL = lang === "ru";
   const [root, ...rest] = path.split(".");
   if (root === "ui") {
-    if (rest[0] === "nav") return { title: "תפריט", fields: ["navGuides", "navCourses", "navLearn", "navAbout", "navHome", "navCta", "menuGuidesNote", "menuLearnNote", "menuAboutNote", "communityLabel"].map((k) => ({ path: `ui.${k}`, label: UI[k], kind: "text" as const })) };
-    return UI[rest[0]] ? { title: UI[rest[0]], fields: [{ path, label: UI[rest[0]], kind: "text" }] } : null;
+    const U = ruL ? UI_RU : UI;
+    if (rest[0] === "nav") return { title: TITLES.nav[lang], fields: ["navGuides", "navCourses", "navLearn", "navAbout", "navHome", "navCta", "menuGuidesNote", "menuLearnNote", "menuAboutNote", "communityLabel"].map((k) => ({ path: `ui.${k}`, label: U[k], kind: "text" as const })) };
+    return U[rest[0]] ? { title: U[rest[0]], fields: [{ path, label: U[rest[0]], kind: "text" }] } : null;
   }
   if (root === "courses") {
     const list = rest[0] as keyof SiteSettings["courses"];
     const c = s.courses[list];
     if (!c) return null;
-    const all = COURSE.filter(([k]) => !(list === "learn" && (k === "hidden" || k === "guideLabel" || k === "guideHref" || k === "faq")));
+    const all = COURSE.map(([k, label, kind, hint]): [string, string, FieldKind, string?] => (ruL ? [k, COURSE_RU[k][0], kind, COURSE_RU[k][1]] : [k, label, kind, hint])).filter(([k]) => !(list === "learn" && (k === "hidden" || k === "guideLabel" || k === "guideHref" || k === "faq")));
     const pick = rest[1] ? all.filter(([k]) => k === rest[1]) : all;
     return {
       title: rest[1] ? `${c.name}: ${pick[0]?.[1] ?? rest[1]}` : c.name,
@@ -110,21 +206,24 @@ export function groupFor(path: string, s: SiteSettings): Group | null {
   }
   if (root === "home") {
     const k = rest.join(".");
-    if (k === "hero") return { title: "פתיח (הצ'אט)", fields: ["prompt", "lead", "hint", "skipLabel", "aiReply", "aiNote"].map((f) => homeField(f)) };
-    if (k === "fin") return { title: "הסוף: הפרומפט הטוב", fields: ["finalePrompt", "finaleTitle"].map((f) => homeField(f)) };
+    if (k === "hero") return { title: TITLES.hero[lang], fields: ["prompt", "lead", "hint", "skipLabel", "aiReply", "aiNote"].map((f) => homeField(f, lang)) };
+    if (k === "fin") return { title: TITLES.fin[lang], fields: ["finalePrompt", "finaleTitle"].map((f) => homeField(f, lang)) };
     if (k.startsWith("scenes#")) {
       const id = k.slice(7);
       const sc = s.home.scenes.find((x) => x.id === id);
       if (!sc) return null;
-      return { title: `סצנה: ${sc.name || sc.prompt}`, fields: SCENE.map(([f, label, kind, hint]) => ({ path: `home.scenes#${id}.${f}`, label, kind, hint })) };
+      return { title: `${TITLES.scene[lang]}: ${sc.name || sc.prompt}`, fields: SCENE.map(([f, label, kind, hint]) => ({ path: `home.scenes#${id}.${f}`, label: ruL ? SCENE_RU[f] : label, kind, hint })) };
     }
-    return HOME[k] ? { title: HOME[k][0], fields: [homeField(k)] } : null;
+    if (!HOME[k]) return null;
+    const f = homeField(k, lang);
+    return { title: f.label, fields: [f] };
   }
   return null;
 }
 
-function homeField(k: string): Field {
+function homeField(k: string, lang: Lang): Field {
   const [label, kind, hint] = HOME[k];
+  if (lang === "ru") return { path: `home.${k}`, label: HOME_RU[k][0], kind, hint: HOME_RU[k][1] };
   return { path: `home.${k}`, label, kind, hint };
 }
 
@@ -157,8 +256,8 @@ function locate(s: SiteSettings, path: string): { obj: Record<string, unknown>; 
 }
 
 // The label of a path, for the layers list and the list of unpublished changes.
-export function labelOf(path: string, s: SiteSettings): string {
-  const g = groupFor(path, s);
+export function labelOf(path: string, s: SiteSettings, lang: Lang = "he"): string {
+  const g = groupFor(path, s, lang);
   if (!g) return path;
   const f = g.fields.find((x) => x.path === path);
   return f ? (g.fields.length > 1 ? `${g.title} · ${f.label}` : g.title) : g.title;
