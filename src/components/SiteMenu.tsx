@@ -16,13 +16,13 @@ export const MENU: MenuItem[] = [
   { href: "/agents", label: "קורס סוכנים", note: "בקרוב · רשימת המתנה", c: "#695AC6", ci: "#EFEDE8" },
   { href: "/video-editing", label: "קורס עריכת וידאו", note: "בקרוב · רשימת המתנה", c: "#FFD7D8", ci: "#86242C" },
   { href: "/learn", label: "ללמוד עוד", note: "מה בא לך ללמוד?", c: "#FD572A", ci: "#0B0B0B" },
-  { href: "/#about", label: "עליי", note: "מי אני ומה אני בונה", c: "#EFEDE8", ci: "#0B0B0B" },
+  { href: "/about", label: "עליי", note: "מי אני ומה אני בונה", c: "#EFEDE8", ci: "#0B0B0B" },
 ];
 
 const DOCK = [
   { href: "/", label: "בית" },
   { href: "/resources", label: "מדריכים" },
-  { href: "/agents", label: "קורסים" },
+  { href: "/courses", label: "קורסים" },
 ];
 
 export function SiteMenu({ extra = [] }: { extra?: { label: string; url: string }[] }) {
@@ -77,7 +77,9 @@ export function SiteMenu({ extra = [] }: { extra?: { label: string; url: string 
     opener.current = e.currentTarget;
     setOpen((o) => !o);
   };
-  const isCur = (href: string) => (href.includes("#") ? false : href === "/" ? path === "/" : path.startsWith(href));
+  const COURSE_PATHS = ["/courses", "/agents", "/video-editing"];
+  const isCur = (href: string) =>
+    href.includes("#") ? false : href === "/" ? path === "/" : href === "/courses" ? COURSE_PATHS.some((c) => path.startsWith(c)) : path.startsWith(href);
 
   return (
     <>

@@ -6,7 +6,7 @@ export function instagramUrl(handle: string) {
   return `https://www.instagram.com/${handle.replace(/^@/, "")}/`;
 }
 
-export type NavKey = "home" | "library" | "agents" | "learn" | "";
+export type NavKey = "home" | "library" | "courses" | "agents" | "learn" | "about" | "";
 
 // One header for every public page. On the home story it is fixed and takes the colours of the scene
 // under it (`fixed`). A link-only guide gets a quiet version: the logo and one way back into the site.
@@ -34,15 +34,17 @@ export function SiteHeader({ settings, current = "", fixed = false, quiet = fals
               <Link href="/resources" {...cur("library")}>
                 מדריכים
               </Link>
-              <Link href="/#about">עליי</Link>
+              <Link href="/courses" {...cur("courses")}>
+                קורסים
+              </Link>
               <Link href="/learn" {...cur("learn")}>
                 ללמוד עוד
               </Link>
+              <Link href="/about" {...cur("about")}>
+                עליי
+              </Link>
             </nav>
             <span className="hb">
-              <Link className="tk2" href="/agents" {...cur("agents")}>
-                קורס · בקרוב
-              </Link>
               <Link className="tk" href="/resources">
                 מדריכים בחינם
               </Link>
@@ -72,9 +74,11 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
         <div className="fl">
           <nav aria-label="ניווט תחתון">
             <Link href="/resources">מדריכים</Link>
-            <Link href="/#about">עליי</Link>
-            <Link href="/learn">ללמוד עוד</Link>
+            <Link href="/courses">קורסים</Link>
             <Link href="/agents">קורס סוכנים</Link>
+            <Link href="/video-editing">קורס עריכת וידאו</Link>
+            <Link href="/learn">ללמוד עוד</Link>
+            <Link href="/about">עליי</Link>
             {links.map((l) => (
               <a key={l.url} href={l.url} target={l.url.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer">
                 <bdi>{l.label}</bdi>

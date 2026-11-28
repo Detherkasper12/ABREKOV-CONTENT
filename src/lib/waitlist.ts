@@ -1,4 +1,4 @@
-// Course waitlists reached from Instagram DM funnels. Each one is a link-only page at /<slug>.
+// Course waitlists: each course has a public pre-registration page at /<slug>, listed on /courses.
 export const WAITLIST_CONSENT = "אני מסכים ש־ABREKOV יפנה אליי לגבי הקורס. אפשר לבקש להסיר אותי בכל רגע.";
 
 export type WaitlistConfig = {
@@ -39,6 +39,7 @@ export const WAITLISTS = {
       button: "לרשימת ההמתנה",
     },
     palette: "space",
+    isPublic: true,
   },
   "video-course": {
     list: "video-course",
@@ -56,6 +57,7 @@ export const WAITLISTS = {
       button: "לרשימת ההמתנה",
     },
     palette: "maroon",
+    isPublic: true,
   },
   learn: {
     list: "learn",
