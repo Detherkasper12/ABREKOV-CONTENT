@@ -635,6 +635,10 @@ body:has(.site.paper){background:#EFEDE8}
 .site .sc.t-agent .stage{background:var(--bg)}
 
 /* Navigation: menu button, phone dock, the site map sheet */
+/* Sound on/off (only while sound is turned on for this browser) */
+.site .sndb{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--hfg,var(--paper)) 35%,transparent);background:transparent;color:var(--hfg,var(--paper));cursor:pointer;transition:color .4s,border-color .4s}
+.site .sndb[aria-pressed="false"]{opacity:.6}
+.site .sndb:focus-visible{outline:2px solid var(--hfg,var(--paper));outline-offset:2px}
 .site .mbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--hfg,var(--paper));color:var(--hbg,var(--ink));font-family:var(--f-disp);font-weight:500;font-size:15px;cursor:pointer;transition:background .4s,color .4s,transform .15s}
 .site .mbtn:active{transform:scale(.97)}
 .site .burg{display:grid;gap:4px;width:16px}
