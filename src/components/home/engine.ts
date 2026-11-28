@@ -2,6 +2,8 @@
 // Each scene is a tall section with a sticky stage; its progress p (0..1) drives everything.
 // Scenes are found by template (data-tpl), so Dima can add, remove and reorder them in the admin.
 
+import type { Sound, SoundEvent } from "./sound";
+
 type El = HTMLElement;
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (p: number, a: number, b: number) => cl((p - a) / (b - a));
@@ -44,13 +46,13 @@ const AG = {
   m: { c: [195, 320], nodes: [[70, 160], [40, 320], [80, 470], [300, 170], [305, 470]], orb: [[195, 320, 150, 60, -18], [195, 320, 185, 90, 12]] },
 };
 
-export function startStory(site: El): () => void {
+export function startStory(site: El, snd?: Sound): () => void {
   const $ = <T extends Element = El>(s: string, r: ParentNode = site) => r.querySelector(s) as T;
   const $$ = <T extends Element = El>(s: string, r: ParentNode = site) => [...r.querySelectorAll(s)] as T[];
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let mob = false, CW = 1440, CH = 900, S = 1;
   let mx = 0, my = 0;
-  let dragging = false, heroK = 0;
+  let dragging = false, heroK = 0, sentK = 0;
   let alive = true;
   const off: (() => void)[] = [];
   const on = (t: EventTarget, ev: string, fn: EventListener, opt?: AddEventListenerOptions) => {
@@ -63,6 +65,15 @@ export function startStory(site: El): () => void {
   const fin = $("[data-fin]");
   const scenes = $$(".sc");
   const all = [hero, ...scenes, fin].filter(Boolean);
+
+  // Sound fires when a value moves forward past where it was: scrolling back stays silent.
+  const mem = new Map<string, number>();
+  const fire = (key: string, v: number, ev: SoundEvent, arg = 0, gap = 0) => {
+    const prev = mem.get(key);
+    mem.set(key, v);
+    if (snd && prev !== undefined && v > prev) snd.play(ev, arg, gap);
+  };
+  const TONE: Record<string, number> = { fintech: 0, timeline: 1 / 3, bento: 2 / 3, agent: 1 };
 
   const prog = (el: El) => {
     const r = el.getBoundingClientRect();
@@ -103,6 +114,12 @@ export function startStory(site: El): () => void {
           });
           if (line) line.style.strokeDashoffset = String(1 - eo(seg(p, 0.5, 0.72)));
           tg?.classList.toggle("on", p > 0.72);
+          const id = list.findIndex((x) => x.el === el);
+          fire(`en${id}`, +(p >= 0.12), "enter", TONE.fintech);
+          const roll = eo(seg(p, 0.18, 0.6));
+          if (roll < 1) fire(`ct${id}`, Math.floor(roll * 24), "count", roll, 45);
+          fire(`fl${id}`, flies.filter((_, i) => seg(p, 0.3 + i * 0.06, 0.5 + i * 0.06) > 0.4).length, "fly");
+          fire(`tg${id}`, +(p > 0.72), "toggle");
           const h = seg(p, 0.22, 0.34);
           if (hl) { hl.style.opacity = String(h); hl.style.transform = `translateY(${(1 - h) * 20}px)`; }
           if (val) val.style.opacity = String(seg(p, 0.6, 0.7));
@@ -137,6 +154,9 @@ export function startStory(site: El): () => void {
           const pos = h * Math.max(0, n - (mob ? 2 : 4));
           strip.style.transform = `translateX(${head - fw / 2 - pos * fw}px)`;
           frames.forEach((f, i) => f.classList.toggle("on", Math.round(pos) === i));
+          const id = list.findIndex((x) => x.el === el);
+          fire(`en${id}`, +(p >= 0.08), "enter", TONE.timeline);
+          fire(`fr${id}`, Math.round(pos), "frame", 0, 50);
           const capW = caps.scrollWidth;
           caps.style.transform = `translateX(${head - h * capW}px)`;
           let acc = 0;
@@ -188,6 +208,11 @@ export function startStory(site: El): () => void {
             $$(".bars i", b).forEach((bar, j) => (bar.style.transform = `scaleY(${eo(seg(p, 0.3 + i * 0.075 + j * 0.015, 0.45 + i * 0.075 + j * 0.015))})`));
           });
           if (newmod) newmod.style.transform = `scale(${back(seg(p, 0.85, 0.95))})`;
+          const id = list.findIndex((x) => x.el === el);
+          fire(`en${id}`, +(p >= 0.1), "enter", TONE.bento);
+          const locked = tiles.filter((_, i) => seg(p, 0.16 + i * 0.075, 0.3 + i * 0.075) > 0.85).length;
+          fire(`tl${id}`, locked, "tile", tiles.length > 1 ? (locked - 1) / (tiles.length - 1) : 0);
+          fire(`nw${id}`, +(p > 0.9), "card", 1);
         },
       });
     } else if (tpl === "agent") {
@@ -260,6 +285,10 @@ export function startStory(site: El): () => void {
           });
           logs.forEach((l, i) => { if (i > 0) l.classList.toggle("on", p > 0.22 + (i - 1) * step); });
           if (tasks) tasks.textContent = total && done === total ? "LIVE" : `${done} / ${total} TASKS`;
+          const id = list.findIndex((x) => x.el === el);
+          fire(`co${id}`, +(p >= 0.14), "core");
+          fire(`tk${id}`, done, "task", total > 1 ? (done - 1) / (total - 1) : 0);
+          fire(`lv${id}`, +(total > 0 && done === total), "live");
           const sec = Math.floor(p * 720);
           if (clock) clock.textContent = `T+${String((sec / 60) | 0).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
           orbs.forEach((o, i) => { const ob = L.orb[i]; o.setAttribute("transform", `rotate(${ob[4] + (RM ? 0 : t * 0.004 * (i ? 1 : -1)) + p * 40} ${ob[0]} ${ob[1]})`); });
@@ -281,7 +310,9 @@ export function startStory(site: El): () => void {
 
   function runHero(p: number) {
     if (!hero || !pill || !knob) return;
-    const k = dragging ? heroK : eio(seg(p, 0, 0.34));
+    // After a slide sends, the knob stays where the finger left it while the page scrolls on.
+    if (p >= 0.34) sentK = 0;
+    const k = dragging ? heroK : Math.max(sentK, eio(seg(p, 0, 0.34)));
     heroK = k;
     const PW = mob ? 358 : 1312, KW = mob ? 76 : 160, pad = mob ? 12 : 30;
     const kx = PW - pad - KW - k * (PW - 2 * pad - KW);
@@ -324,6 +355,11 @@ export function startStory(site: El): () => void {
       c.style.pointerEvents = t > 0.5 ? "" : "none";
     });
     cue.style.opacity = String(seg(p, 0.85, 0.92));
+    fire("slide", Math.floor(k * 12), "slide", k, 90);
+    fire("send", +(k > 0.97), "send");
+    fire("bubble", +(p >= 0.46), "bubble");
+    fire("ai", n, "type", n / Math.max(1, aiA.length + aiB.length), 38);
+    fire("cards", cards.filter((_, i) => seg(p, 0.66 + i * 0.04, 0.76 + i * 0.04) > 0.5).length, "card", 0.5);
     hero.style.setProperty("--ch", String(seg(p, 0.42, 0.5)));
   }
 
@@ -334,7 +370,10 @@ export function startStory(site: El): () => void {
     if (!fin) return;
     finq.style.setProperty("--x", String(eo(seg(p, 0.05, 0.2))));
     good.textContent = goodText.slice(0, Math.round(seg(p, 0.2, 0.7) * goodText.length));
+    fire("strike", +(p >= 0.06), "strike");
+    fire("good", (good.textContent ?? "").length, "type", 0.3, 38);
     const h = seg(p, 0.72, 0.84);
+    fire("title", +(p >= 0.74), "title");
     finh.style.opacity = String(h);
     finh.style.transform = `translateY(${(1 - h) * 30}px)`;
   }
@@ -420,7 +459,7 @@ export function startStory(site: El): () => void {
         pill.removeEventListener("pointerup", up);
         pill.removeEventListener("pointercancel", up);
         // A drag past the middle sends; a plain tap on the knob sends too.
-        if (heroK > 0.5 || (!moved && onKnob)) send();
+        if (heroK > 0.5 || (!moved && onKnob)) { sentK = heroK; send(); }
         else { heroK = 0; runHero(prog(hero)); }
       };
       pill.addEventListener("pointermove", move);
