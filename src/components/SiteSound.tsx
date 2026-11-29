@@ -22,10 +22,13 @@ export function SiteSound() {
     /* eslint-enable react-hooks/set-state-in-effect */
     const off = s.onChange(setMuted);
     let lastHover: Element | null = null;
+    // Hover sounds only when the hand moves the mouse, not when the page scrolls under a still cursor.
+    let scrolled = 0;
+    const onScroll = () => { scrolled = performance.now(); };
     const over = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       const el = (e.target as Element).closest?.(HOVERABLE);
-      if (el && el !== lastHover) s.play("hover", 0, 60);
+      if (el && el !== lastHover && performance.now() - scrolled > 250) s.play("hover", 0, 60);
       lastHover = el ?? null;
     };
     const click = (e: MouseEvent) => {
@@ -47,12 +50,14 @@ export function SiteSound() {
     };
     const submit = () => s.play("success", 0, 400);
     addEventListener("pointerover", over, { passive: true });
+    addEventListener("scroll", onScroll, { passive: true });
     addEventListener("click", click, true);
     addEventListener("keydown", key, true);
     addEventListener("submit", submit, true);
     return () => {
       off();
       removeEventListener("pointerover", over);
+      removeEventListener("scroll", onScroll);
       removeEventListener("click", click, true);
       removeEventListener("keydown", key, true);
       removeEventListener("submit", submit, true);

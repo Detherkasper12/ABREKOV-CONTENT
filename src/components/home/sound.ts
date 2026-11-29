@@ -90,6 +90,59 @@ function swell(ctx: Ctx, o: Out, at: number, x: { len?: number; peak?: number; u
   body(ctx, o, at, up ? 45 : 75, { drop: up ? 1.6 : 0.6, fall: len, a: len * 0.4, d: len * 0.7, peak: peak * 2.2 });
 }
 
+// A soft low "opening" of the sound: two sines that swell and fade, with air under them.
+function bloom(ctx: Ctx, o: Out, at: number, f: number, peak: number) {
+  body(ctx, o, at, f, { peak, a: 0.12, d: 1.1, drop: 1, room: 0.7 });
+  body(ctx, o, at, f * 1.5, { peak: peak * 0.37, a: 0.16, d: 0.9, drop: 1, room: 0.7 });
+  noise(ctx, o, at, 180, { type: "lowpass", to: 900, a: 0.2, d: 0.7, peak: peak * 0.16, room: 1 });
+}
+
+// The slider's voice (Dima's pick K): a warm low tone that rises smoothly with the knob, an octave over
+// the whole way, with a second layer opening up. No steps: k (0..1) moves it continuously.
+function slideVoice(ctx: AudioContext, dest: AudioNode) {
+  const g = ctx.createGain();
+  g.gain.value = 0.0001;
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.Q.value = 0.5;
+  lp.frequency.value = 300;
+  lp.connect(g).connect(dest);
+  const layers = ([[50, 100, 1, 1], [100, 200, 0, 0.35]] as const).map(([f0, f1, w0, w1]) => {
+    const osc = ctx.createOscillator();
+    osc.frequency.value = f0;
+    const w = ctx.createGain();
+    w.gain.value = Math.max(w0, 0.0001);
+    osc.connect(w).connect(lp);
+    osc.start();
+    return { osc, w, f0, f1, w0, w1 };
+  });
+  const exp = (a: number, b: number, k: number) => a * Math.pow(b / a, k);
+  return {
+    move(k: number) {
+      const t = ctx.currentTime, tau = 0.07;
+      for (const L of layers) {
+        L.osc.frequency.setTargetAtTime(exp(L.f0, L.f1, k), t, tau);
+        L.w.gain.setTargetAtTime(Math.max(L.w0 + (L.w1 - L.w0) * k, 0.0001), t, tau);
+      }
+      lp.frequency.setTargetAtTime(exp(300, 1400, k), t, tau);
+      g.gain.setTargetAtTime(0.04 + 0.2 * k, t, tau);
+    },
+    stop() {
+      const t = ctx.currentTime;
+      g.gain.setTargetAtTime(0.0001, t, 0.08);
+      for (const L of layers) L.osc.stop(t + 0.6);
+    },
+  };
+}
+
+// The story's sounds are paced so they never pile up: a big moment (a scene opening, the send, the
+// finale) clears the air around it, small ones are spaced out, and when the page is scrolled fast only
+// the big moments play. The interface sounds (hover, press, menu, page, done) answer the hand and are
+// never held back.
+const MAJOR = new Set<SoundEvent>(["send", "enter", "core", "live", "title"]);
+const STORY_MINOR = new Set<SoundEvent>(["bubble", "type", "card", "count", "fly", "toggle", "frame", "tile", "task", "strike"]);
+const QUIET_AFTER_MAJOR = 280, MAJOR_SPACING = 900, MINOR_SPACING = 100, FAST = 2.2; // ms, ms, ms, screens/s
+
 const jit = (x: number, s: number) => x + (Math.random() * 2 - 1) * s;
 
 // arg: 0..1 for events that have a position (how far the number has rolled, which task, and so on).
@@ -122,11 +175,10 @@ export function voice(ctx: Ctx, dest: AudioNode, ev: SoundEvent, arg = 0, at = c
       return body(ctx, o, at, 130, { peak: 0.3, d: 0.05 });
 
     // ---- the home story ----
-    case "slide": // the slider under the finger: barely there until Dima picks its sound
-      return noise(ctx, o, at, 300 + 1200 * arg, { type: "lowpass", peak: 0.025 + 0.03 * arg, a: 0.03, d: 0.15, q: 0.6 });
-    case "send": // the message leaves: the trackpad press, deeper, with a tail
-      noise(ctx, o, at, 3800, { type: "highpass", peak: 0.07, d: 0.006 });
-      return body(ctx, o, at + 0.004, 70, { peak: 0.5, d: 0.3, drop: 0.6, room: 0.8 });
+    case "slide": // not a one-shot: the slider is the continuous voice in slideVoice()
+      return;
+    case "send": // the message leaves: the sound "blooms" open (Dima's pick K)
+      return bloom(ctx, o, at, 98, 0.36);
     case "bubble": // the AI bubble appears: a soft press
       return body(ctx, o, at, 110, { peak: 0.22, d: 0.07, drop: 0.6 });
     case "card": // an answer card lands: a quiet trackpad tick
@@ -171,6 +223,10 @@ export function createSound(opts: { log?: boolean } = {}) {
   const last = new Map<string, number>();
   const log: [number, SoundEvent, number][] = [];
   const listeners = new Set<(m: boolean) => void>();
+  let lastMajor = -1e9, lastMinor = -1e9, pace = 0;
+  let slider: ReturnType<typeof slideVoice> | null = null;
+  let sliderIdle = 0;
+  const stopSlider = () => { slider?.stop(); slider = null; clearTimeout(sliderIdle); };
 
   const unlock = () => {
     if (ctx || typeof AudioContext === "undefined") return;
@@ -200,15 +256,39 @@ export function createSound(opts: { log?: boolean } = {}) {
     play(ev: SoundEvent, arg = 0, gap = 0) {
       const now = performance.now();
       if (gap && now - (last.get(ev) ?? -1e9) < gap) return;
+      if (MAJOR.has(ev)) {
+        if (ev !== "send" && now - lastMajor < MAJOR_SPACING) return;
+        lastMajor = now;
+      } else if (STORY_MINOR.has(ev)) {
+        if (pace > FAST || now - lastMajor < QUIET_AFTER_MAJOR || now - lastMinor < MINOR_SPACING) return;
+        lastMinor = now;
+      }
       last.set(ev, now);
+      if (ev === "send") stopSlider();
       if (opts.log) log.push([Date.now(), ev, arg]);
       if (muted || !ctx || !out) return;
       if (ctx.state === "suspended") void ctx.resume();
       voice(ctx, out, ev, arg, ctx.currentTime + 0.005, wet ?? undefined);
     },
+    // The slider's continuous voice: call with the knob's position as it moves; 0 (or no call for a
+    // moment) lets it fade out.
+    slide(k: number) {
+      if (k <= 0.001 || muted || !ctx || !out) return stopSlider();
+      if (ctx.state === "suspended") void ctx.resume();
+      if (!slider) {
+        slider = slideVoice(ctx, out);
+        if (opts.log) log.push([Date.now(), "slide", k]);
+      }
+      slider.move(k);
+      clearTimeout(sliderIdle);
+      sliderIdle = window.setTimeout(stopSlider, 220);
+    },
+    // How fast the page is scrolling, in screens a second.
+    setPace(v: number) { pace = v; },
     get muted() { return muted; },
     setMuted(m: boolean) {
       muted = m;
+      if (m) stopSlider();
       try { localStorage.setItem(KEY, m ? "off" : "on"); } catch {}
       if (!m) unlock();
       listeners.forEach((f) => f(m));
