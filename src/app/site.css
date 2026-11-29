@@ -117,9 +117,7 @@
 .site .cards a:hover{border-color:var(--paper)}
 .site .cards b{font-family:var(--f-disp);font-weight:600;font-size:23px}
 .site .cards i{width:22px;height:22px;border-radius:50%;display:block}
-.site .cue{position:absolute;bottom:60px;left:0;right:0;text-align:center;opacity:0;animation:cue 1.6s ease-in-out infinite}
-@keyframes cue{0%,100%{translate:0 0}50%{translate:0 8px}}
-@media (prefers-reduced-motion:reduce){.site .cue{animation:none}}
+.site .cue{position:absolute;bottom:60px;left:0;right:0;text-align:center;opacity:0}
 .site .deck{position:absolute;inset:0;pointer-events:none}
 .site .dk{position:absolute;top:585px;left:0;width:330px;height:390px;border-radius:44px;padding:24px 32px;display:flex;flex-direction:column;justify-content:flex-start;gap:24px;will-change:transform;box-shadow:0 -10px 40px rgba(0,0,0,.35);background:var(--bg);color:var(--fg);--mu:var(--pmu);overflow:hidden}
 .site .dk .m{font-size:11px}
