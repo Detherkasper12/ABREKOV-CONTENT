@@ -231,11 +231,27 @@ export function createSound(opts: { log?: boolean } = {}) {
   const unlock = () => {
     if (ctx || typeof AudioContext === "undefined") return;
     ctx = new AudioContext();
+    // A phone's speaker can barely play anything under ~150 Hz, and the kit lives down there. On a phone
+    // the sound is much louder, and a soft saturation adds overtones above the deep notes so they are
+    // still heard on that tiny speaker (and don't turn harsh: the compressor and a limiter sit after it).
+    const phone = matchMedia("(pointer: coarse)").matches || innerWidth < 760;
     out = ctx.createGain();
-    out.gain.value = 0.85;
+    out.gain.value = phone ? 2.6 : 0.85;
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -14;
-    comp.ratio.value = 3;
+    comp.threshold.value = phone ? -10 : -14;
+    comp.ratio.value = phone ? 6 : 3;
+    let sink: AudioNode = ctx.destination;
+    if (phone) {
+      const sat = ctx.createWaveShaper();
+      const curve = new Float32Array(2048);
+      for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh(((i / (curve.length - 1)) * 2 - 1) * 2.6) / Math.tanh(2.6);
+      sat.curve = curve;
+      sat.oversample = "2x";
+      const lim = ctx.createGain();
+      lim.gain.value = 0.9;
+      sat.connect(lim).connect(ctx.destination);
+      sink = sat;
+    }
     // A small dark room, so the deep sounds have a tail.
     const ir = ctx.createBuffer(2, ctx.sampleRate * 1.4, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.5); }
@@ -247,7 +263,7 @@ export function createSound(opts: { log?: boolean } = {}) {
     wet = ctx.createGain();
     wet.gain.value = 0.16;
     wet.connect(conv).connect(dark).connect(comp);
-    out.connect(comp).connect(ctx.destination);
+    out.connect(comp).connect(sink);
   };
   if (typeof window !== "undefined") for (const ev of ["pointerdown", "keydown", "touchstart"]) addEventListener(ev, unlock, { once: true, passive: true });
 
