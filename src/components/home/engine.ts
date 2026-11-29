@@ -68,6 +68,7 @@ export function startStory(site: El, snd?: Sound): () => void {
 
   // Sound fires when a value moves forward past where it was: scrolling back stays silent.
   const mem = new Map<string, number>();
+  let slideK = 0;
   const fire = (key: string, v: number, ev: SoundEvent, arg = 0, gap = 0) => {
     const prev = mem.get(key);
     mem.set(key, v);
@@ -163,7 +164,7 @@ export function startStory(site: El, snd?: Sound): () => void {
           frames.forEach((f, i) => f.classList.toggle("on", Math.round(pos) === i));
           const id = list.findIndex((x) => x.el === el);
           fire(`en${id}`, +(p >= 0.08), "enter", TONE.timeline);
-          fire(`fr${id}`, Math.round(pos), "frame", 0, 50);
+          fire(`fr${id}`, Math.round(pos), "frame", 0, 120);
           const capW = caps.scrollWidth;
           caps.style.transform = `translateX(${head - h * capW}px)`;
           let acc = 0;
@@ -280,7 +281,7 @@ export function startStory(site: El, snd?: Sound): () => void {
             }
             ctx.globalAlpha = 1;
           }
-          cv.style.opacity = String(seg(p, 0.12, 0.22));
+          cv.style.opacity = String(seg(p, 0.06, 0.16));
           const lines = $$<SVGPathElement>(".ln", g), orbs = $$<SVGEllipseElement>(".orb", g);
           const step = total > 0 ? 0.5 / total : 0.1;
           let done = 0;
@@ -296,13 +297,13 @@ export function startStory(site: El, snd?: Sound): () => void {
           logs.forEach((l, i) => { if (i > 0) l.classList.toggle("on", p > 0.22 + (i - 1) * step); });
           if (tasks) tasks.textContent = total && done === total ? "LIVE" : `${done} / ${total} TASKS`;
           const id = list.findIndex((x) => x.el === el);
-          fire(`co${id}`, +(p >= 0.14), "core");
+          fire(`co${id}`, +(p >= 0.09), "core");
           fire(`tk${id}`, done, "task", total > 1 ? (done - 1) / (total - 1) : 0);
           fire(`lv${id}`, +(total > 0 && done === total), "live");
           const sec = Math.floor(p * 720);
           if (clock) clock.textContent = `T+${String((sec / 60) | 0).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
           orbs.forEach((o, i) => { const ob = L.orb[i]; o.setAttribute("transform", `rotate(${ob[4] + (RM ? 0 : t * 0.004 * (i ? 1 : -1)) + p * 40} ${ob[0]} ${ob[1]})`); });
-          core.style.transform = `scale(${0.6 + 0.4 * back(seg(p, 0.14, 0.26))})`;
+          core.style.transform = `scale(${0.6 + 0.4 * back(seg(p, 0.09, 0.21))})`;
         },
       });
     }
@@ -365,7 +366,12 @@ export function startStory(site: El, snd?: Sound): () => void {
       c.style.pointerEvents = t > 0.5 ? "" : "none";
     });
     cue.style.opacity = String(seg(p, 0.85, 0.92));
-    fire("slide", Math.floor(k * 12), "slide", k, 90);
+    // The slider's voice rises and falls with the knob while it moves forward (or is dragged).
+    if (snd) {
+      if (k > 0.97 || k <= 0.001 || (!dragging && k < slideK)) snd.slide(0);
+      else if (k !== slideK || dragging) snd.slide(k);
+    }
+    slideK = k;
     fire("send", +(k > 0.97), "send");
     fire("bubble", +(p >= 0.46), "bubble");
     fire("ai", n, "type", n / Math.max(1, aiA.length + aiB.length), 38);
@@ -432,7 +438,16 @@ export function startStory(site: El, snd?: Sound): () => void {
   }
 
   let ticking = false;
+  // Scroll speed in screens a second, smoothed: fast scrolling keeps only the big sounds.
+  let lastY = scrollY, lastT = performance.now(), pace = 0, paceT = 0;
   on(window, "scroll", () => {
+    const now = performance.now(), dt = Math.max(16, now - lastT);
+    pace = pace * 0.6 + 0.4 * (Math.abs(scrollY - lastY) / innerHeight) / (dt / 1000);
+    lastY = scrollY;
+    lastT = now;
+    snd?.setPace(pace);
+    clearTimeout(paceT);
+    paceT = window.setTimeout(() => { pace = 0; snd?.setPace(0); }, 160);
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => { ticking = false; frame(); });
@@ -487,6 +502,8 @@ export function startStory(site: El, snd?: Sound): () => void {
   layout();
   return () => {
     alive = false;
+    clearTimeout(paceT);
+    snd?.slide(0);
     off.forEach((f) => f());
   };
 }
