@@ -938,3 +938,10 @@ body:has(.site.paper){background:#EFEDE8}
 .site .cb-space{padding:0;height:var(--h,80px)}
 .site .blk[hidden]{display:none!important}
 @media (max-width:759px){.site .cb{padding-block:28px}.site .cb-text p{font-size:18px}}
+
+/* ---------- Layout audit fixes (2026-11-29) ---------- */
+/* A guide step title glued with nbsp ("App Store Screenshots") is wider than a 320px phone: let it wrap
+   instead of poking out of the screen. */
+.site .step-h h2{min-width:0;overflow-wrap:anywhere}
+/* The course waitlist breadcrumb link is a 44px-high target like the guide one. */
+.site .wlg .crumbs a{min-height:44px;display:inline-flex;align-items:center;border-bottom:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
